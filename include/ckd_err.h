@@ -3,6 +3,15 @@
 
 #define CKD_ERR_STACK_CAP 16
 
+#define CKD_ERR_INFO(dom, errnum) \
+        ((struct dkp_err_info) { \
+            .dom = (dom), \
+            .errnum = (errnum), \
+            .file = __FILE__, \
+            .func = __func__, \
+            .line = __LINE__ \
+        })
+
 enum ckd_res {
     CKD_OK = 0,
     CKD_ERR = -1,
@@ -19,7 +28,7 @@ enum ckd_err_event;
 
 struct ckd_err_info {
     enum ckd_err_dom dom;
-    int code;
+    int errnum;
     const char *file;
     const char *func;
     int line;
@@ -33,7 +42,7 @@ struct ckd_err_stack {
 
 void ckd_err_stack_init(struct ckd_err_stack *st);
 
-void ckd_err_push(struct ckd_err_stack *st, struct ckd_err_stack info);
+void ckd_err_push(struct ckd_err_stack *st, struct ckd_err_info info);
 
 const char *ckd_strdom(enum ckd_err_dom dom, int errnum);
 
