@@ -3,10 +3,10 @@
 
 #define CKD_ERR_STACK_CAP 16
 
-#define CKD_ERR_INFO(dom, errnum) \
-        ((struct dkp_err_info) { \
-            .dom = (dom), \
-            .errnum = (errnum), \
+#define CKD_ERR_INFO(_dom, _errnum) \
+        ((struct ckd_err_info) { \
+            .dom = (_dom), \
+            .errnum = (_errnum), \
             .file = __FILE__, \
             .func = __func__, \
             .line = __LINE__ \
@@ -21,10 +21,13 @@ enum ckd_res {
 enum ckd_err_dom {
     CKD_ERR_DOM_NONE = 0,
     CKD_ERR_DOM_POSIX = -1,
-    CKD_ERR_DOM_EVENT = -2,
+    CKD_ERR_DOM_COMMON = -2,
 };
 
-enum ckd_err_event;
+enum ckd_err_common {
+    CKD_ERR_NONE = 0,
+    CKD_ERR_FORM = -1,
+};
 
 struct ckd_err_info {
     enum ckd_err_dom dom;

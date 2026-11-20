@@ -1,0 +1,24 @@
+#include <stdio.h>
+#include <sys/time.h>
+#include <time.h>
+
+#include "ckd_log.h"
+
+static inline void format_timeval(struct tm *tm, const struct timeval *tv, char *tbuf)
+{
+    localtime_r(&tv->tv_sec, tm);
+    strftime(tbuf, CKD_TBUF_SIZE, "%y-%m-%d %H:%M:%S", tm);
+}
+
+void ckd_event_log(const struct input_event *ie)
+{
+    char tbuf[CKD_TBUF_SIZE];
+    struct tm tm;
+
+    format_timeval(&tm, &ie->time, tbuf);
+    
+    printf("[%s]", tbuf);
+    printf("type=%d", ie->type);
+    printf("code=%d", ie->code);
+    printf("value=%d\n", ie->value);
+}
