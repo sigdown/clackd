@@ -24,11 +24,9 @@ static inline int filter_event(const struct input_event *ie)
 int main(void)
 {
     int fd = open("/dev/input/event2", O_RDONLY);
-
     size_t c = 0;
 
     struct input_event ie;
-
     printf("%d, %d\n", EV_SYN, EV_KEY);
 
     while (read(fd, &ie, sizeof(struct input_event)) > 0) {
