@@ -39,21 +39,34 @@ enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp, size_t init_size, struct
     return CKD_OK;
 }
 
-enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, int fd, const struct ckd_dev_meta dm, struct ckd_err_stack *st)
+enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, const struct ckd_dev_meta dm, struct ckd_err_stack *st)
 {
+    int code = 0;
+    
     if (dp->len + 1 > dp->cap) {
-        struct ckd_input_dev *tmp = realloc(dp->devs, sizeof(dm));
-        int code = errno;
+        struct ckd_dev_meta *meta_tmp = realloc(dp->meta, sizeof(struct ckd_dev_meta));
+        code = errno;
         
-        if (!tmp) {
+        if (!meta_tmp) {
             ckd_err_push(st, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
             return CKD_ERR;
         }
-        dp->devs = tmp;
+
+        struct pollfd *fds_tmp = realloc(dp->fds, sizeof(int));
+        code = errno;
+        
+        if (!fds_tmp) {
+            ckd_err_push(st, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
+            return CKD_ERR;
+        }
+
+        dp->fds = fds_tmp;
+        dp->meta = meta_tmp;
         dp->cap += 1;
     }
 
-    dp->devs[dp->len] = dev;
+    dp->meta[dp->len] = dm;
+    dp->fds[dp->len] = pfd;
     dp->len += 1;
 
     return CKD_OK;
