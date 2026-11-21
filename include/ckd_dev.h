@@ -4,6 +4,7 @@
 #include <poll.h>
 #include <stddef.h>
 #include <sys/types.h>
+#include <dirent.h>
 
 #include "ckd_log.h"
 
@@ -26,6 +27,8 @@ struct ckd_dev_pool {
 enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp, size_t init_size, struct ckd_err_stack *st);
 
 enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, const struct ckd_dev_meta dm, struct ckd_err_stack *st);
+
+enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, DIR *dir, struct ckd_err_stack *st);
 
 void ckd_dev_pool_free(struct ckd_dev_pool *dp);
 

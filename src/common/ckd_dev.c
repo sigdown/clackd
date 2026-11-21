@@ -1,6 +1,8 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <dirent.h>
+#include <stdio.h>
 
 #include "ckd_dev.h"
 #include "ckd_log.h"
@@ -69,6 +71,20 @@ enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, 
     dp->fds[dp->len] = pfd;
     dp->len += 1;
 
+    return CKD_OK;
+}
+
+enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, DIR *dir, struct ckd_err_stack *st)
+{
+    int code = 0;
+
+    struct dirent *entry;
+
+    while ((entry = readdir(dir)) != NULL) {
+        printf("%s\n", entry->d_name);
+    }
+
+    closedir(dir);
     return CKD_OK;
 }
 
