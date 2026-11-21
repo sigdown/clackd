@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <fcntl.h>
+#include <stdint.h>
 
 #include "ckd_dev.h"
 #include "ckd_log.h"
@@ -99,17 +100,18 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *st
             if ((fd = open(entry->d_name, O_RDONLY)) < 0) {
                 continue;
             }
-
-            if ()
-            struct pollfd pfd = {
-                .fd = fd,
-                .events = POLLIN
-            };
         }
     }
 
     closedir(dir);
     return CKD_OK;
+}
+
+bool ckd_dev_filter(int fd)
+{
+    uint8_t buf[4];
+    
+    return true;
 }
 
 void ckd_dev_pool_free(struct ckd_dev_pool *dp)

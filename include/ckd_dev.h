@@ -11,6 +11,8 @@
 #define CKD_DEV_PATH_SIZE 32
 #define CKD_DEV_NAME_SIZE 64
 
+#define CKD_DEV_CHECK_BIT (bit, arr) ((arr)[bit / 8] & (1 << ((bit) % 8)))
+
 struct ckd_dev_meta {
     char path[CKD_DEV_PATH_SIZE];
     char name[CKD_DEV_NAME_SIZE];

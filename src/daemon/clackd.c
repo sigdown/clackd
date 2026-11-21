@@ -12,9 +12,12 @@ int main(void)
     struct ckd_err_stack st;
     ckd_err_stack_init(&st);
 
-    ckd_dev_pool_scan(NULL, &st);
+    int fd = open("/dev/input/event2", O_RDONLY);
+    printf("%d\n", EV_KEY);
+    uint8_t buf[4];
 
-    printf("%zu\n", sizeof(struct timeval));
+    ioctl(fd, EVIOCGBIT(0, sizeof(buf)), &buf);
+    printf("0x%02x\n", buf[0]);
     
     return EXIT_SUCCESS;
 }
