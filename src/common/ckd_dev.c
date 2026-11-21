@@ -52,7 +52,7 @@ enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, 
             return CKD_ERR;
         }
 
-        struct pollfd *fds_tmp = realloc(dp->fds, sizeof(int));
+        struct pollfd *fds_tmp = realloc(dp->fds, sizeof(struct pollfd));
         code = errno;
         
         if (!fds_tmp) {
@@ -74,14 +74,5 @@ enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, 
 
 void ckd_dev_pool_free(struct ckd_dev_pool *dp)
 {
-    for (size_t i = 0; i < dp->len; ++i) {
-        struct ckd_input_dev cur = dp->devs[i];
-        if (close(cur.fd) != 0)
-            continue;
-    }
-
-    free(dp->devs);
-    dp->devs = NULL;
-    dp->cap = 0;
-    dp->len = 0;
+    
 }
