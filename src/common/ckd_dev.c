@@ -64,7 +64,7 @@ enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, 
         dp->meta = meta_tmp;
         dp->cap += 1;
     }
-
+    
     dp->meta[dp->len] = dm;
     dp->fds[dp->len] = pfd;
     dp->len += 1;
@@ -74,5 +74,17 @@ enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, 
 
 void ckd_dev_pool_free(struct ckd_dev_pool *dp)
 {
-    
+    for (size_t i = 0; i < dp->len; ++i) {
+        struct pollfd *cur = &dp->fds[i];
+        if (close(cur->fd) != 0)
+            continue;
+    }
+
+    free(dp->fds);
+    free(dp->meta);
+
+    dp->fds = NULL;
+    dp->meta = NULL;
+    dp->cap = 0;
+    dp->len = 0;
 }
