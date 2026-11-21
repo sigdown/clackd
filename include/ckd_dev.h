@@ -30,6 +30,8 @@ enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, 
 
 enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *st);
 
+bool ckd_dev_filter(int fd);
+
 void ckd_dev_pool_free(struct ckd_dev_pool *dp);
 
 #endif

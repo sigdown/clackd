@@ -3,6 +3,8 @@
 #include <unistd.h>
 #include <dirent.h>
 #include <stdio.h>
+#include <string.h>
+#include <fcntl.h>
 
 #include "ckd_dev.h"
 #include "ckd_log.h"
@@ -85,10 +87,25 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *st
         ckd_err_push(st, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
         return CKD_ERR;
     }
-
+    
     struct dirent *entry;
+    char dest[128];
+    int fd;
+    
     while ((entry = readdir(dir)) != NULL) {
-        printf("%s\n", entry->d_name);
+        strncpy(dest, entry->d_name, 5);
+        if (strcmp(dest, "event") == 0) {
+            printf("%s\n", entry->d_name);
+            if ((fd = open(entry->d_name, O_RDONLY)) < 0) {
+                continue;
+            }
+
+            if ()
+            struct pollfd pfd = {
+                .fd = fd,
+                .events = POLLIN
+            };
+        }
     }
 
     closedir(dir);
