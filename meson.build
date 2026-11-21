@@ -16,7 +16,10 @@ inc = include_directories('include')
 
 common = static_library(
     'clackd_common',
+    'src/common/ckd_dev.c',
+    'src/common/ckd_err.c',
     'src/common/ckd_event.c',
+    'src/common/ckd_log.c',
     include_directories: inc,
     dependencies: pipewire_dep
 )

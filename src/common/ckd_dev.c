@@ -87,7 +87,6 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *st
     }
 
     struct dirent *entry;
-
     while ((entry = readdir(dir)) != NULL) {
         printf("%s\n", entry->d_name);
     }
