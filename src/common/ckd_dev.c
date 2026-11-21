@@ -5,17 +5,44 @@
 #include "ckd_dev.h"
 #include "ckd_log.h"
 
-void ckd_dev_pool_init(struct ckd_dev_pool *dp)
+enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp, size_t init_size, struct ckd_err_stack *st)
 {
-    dp->devs = NULL;
-    dp->cap = 0;
-    dp->len = 0;
+    int code = 0;
+    
+    if (init_size == 0) {
+        return CKD_ERR;
+    }
+    
+    struct ckd_dev_meta *meta_tmp = malloc(sizeof(struct ckd_dev_meta) * init_size);
+    code = errno;
+
+    if (!meta_tmp) {
+        ckd_err_push(st, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
+        return CKD_ERR;
+    }
+    
+    struct pollfd *fds_tmp = malloc(sizeof(int) * init_size);
+    code = errno;
+
+    if (!fds_tmp) {
+        ckd_err_push(st, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
+        return CKD_ERR;
+    }
+    
+    *dp = (struct ckd_dev_pool) {
+        .meta = meta_tmp,
+        .fds = fds_tmp,
+        .cap = init_size,
+        .len = 0,
+    };
+    
+    return CKD_OK;
 }
 
-enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, struct ckd_input_dev dev, struct ckd_err_stack *st)
+enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, int fd, const struct ckd_dev_meta dm, struct ckd_err_stack *st)
 {
     if (dp->len + 1 > dp->cap) {
-        struct ckd_input_dev *tmp = realloc(dp->devs, sizeof(dev));
+        struct ckd_input_dev *tmp = realloc(dp->devs, sizeof(dm));
         int code = errno;
         
         if (!tmp) {
