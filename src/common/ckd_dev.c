@@ -74,9 +74,17 @@ enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, 
     return CKD_OK;
 }
 
-enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, DIR *dir, struct ckd_err_stack *st)
+enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *st)
 {
     int code = 0;
+    
+    DIR *dir = opendir("/dev/input");
+    code = errno;
+
+    if (!dir) {
+        ckd_err_push(st, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
+        return CKD_ERR;
+    }
 
     struct dirent *entry;
 
