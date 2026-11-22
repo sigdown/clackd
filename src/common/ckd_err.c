@@ -3,24 +3,24 @@
 
 #include "ckd_err.h"
 
-void ckd_err_stack_init(struct ckd_err_stack *st)
+void ckd_err_stack_init(struct ckd_err_stack *es)
 {
-    st->len = 0;
-    st->truncated = false;
+    es->len = 0;
+    es->truncated = false;
 }
 
-void ckd_err_push(struct ckd_err_stack *st, struct ckd_err_info info)
+void ckd_err_push(struct ckd_err_stack *es, struct ckd_err_info info)
 {
-    if (!st)
+    if (!es)
         return;
 
-    if (st->len + 1 > CKD_ERR_STACK_CAP) {
-        st->truncated = true;
+    if (es->len + 1 > CKD_ERR_STACK_CAP) {
+        es->truncated = true;
         return;
     }
 
-    st->items[st->len] = info;
-    st->len++;
+    es->items[es->len] = info;
+    es->len++;
 }
 
 const char *ckd_strdom(enum ckd_err_dom dom, int errnum)
@@ -33,10 +33,10 @@ const char *ckd_strdom(enum ckd_err_dom dom, int errnum)
 	}
 }
 
-void ckd_backtrace(struct ckd_err_stack *st)
+void ckd_backtrace(struct ckd_err_stack *es)
 {
     for (size_t i = 0; i < CKD_ERR_STACK_CAP; ++i) {
-        struct ckd_err_info cur = st->items[i];
+        struct ckd_err_info cur = es->items[i];
         printf("at %s:%d; func: %s, domain: %d, errnum: %d; msg: %s\n", 
             cur.file, cur.line, cur.func, cur.dom, cur.errnum, ckd_strdom(cur.dom, cur.errnum));
     }

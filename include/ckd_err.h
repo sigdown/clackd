@@ -43,10 +43,10 @@ struct ckd_err_stack {
     bool truncated;
 };
 
-void ckd_err_stack_init(struct ckd_err_stack *st);
+void ckd_err_stack_init(struct ckd_err_stack *es);
 
-void ckd_err_push(struct ckd_err_stack *st, struct ckd_err_info info);
+void ckd_err_push(struct ckd_err_stack *es, struct ckd_err_info info);
 
 const char *ckd_strdom(enum ckd_err_dom dom, int errnum);
 
-void ckd_backtrace(struct ckd_err_stack *st);
+void ckd_backtrace(struct ckd_err_stack *es);
