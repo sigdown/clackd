@@ -88,10 +88,11 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
 {
     int code = 0;
 
-    DIR *dir = opendir("/dev/input");
-    code = errno;
+    DIR *dir = opendir("/dev/input/");
 
     if (!dir) {
+        code = errno;
+        
         ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
         return CKD_ERR;
     }
@@ -105,7 +106,7 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
     while ((entry = readdir(dir)) != NULL) {
         strncpy(dest, entry->d_name, 5);
 
-        if (strcmp(dest, "event") == 0 || strcmp(dest, "mouse") == 0) {
+        if (strcmp(dest, "event") != 0) {
             if ((fd = open(entry->d_name, O_RDONLY)) == -1) {
                 continue;
             }
@@ -123,6 +124,8 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
                 meta.rdev = -1;
 
             meta.rdev = st.st_rdev;
+
+            printf("%s\n", entry->d_name);
 
             if (ckd_dev_pool_add(dp, pfd, meta, es) != CKD_OK) {
                 ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_DP_ADD));
