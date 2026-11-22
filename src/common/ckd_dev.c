@@ -1,3 +1,4 @@
+#include <linux/input-event-codes.h>
 #define _POSIX_C_SOURCE 200809L
 
 #include <linux/input.h>
@@ -178,7 +179,9 @@ enum ckd_res ckd_dev_check(int fd, bool *ok)
             CKD_DEV_CHECK_BIT(KEY_A, keybit) ||
             CKD_DEV_CHECK_BIT(KEY_SPACE, keybit) ||
             CKD_DEV_CHECK_BIT(KEY_LEFTSHIFT, keybit) ||
-            CKD_DEV_CHECK_BIT(KEY_Z, keybit)) {
+            CKD_DEV_CHECK_BIT(KEY_Z, keybit) ||
+            CKD_DEV_CHECK_BIT(BTN_LEFT, keybit) ||
+            CKD_DEV_CHECK_BIT(BTN_LEFT, keybit)) {
             *ok = true;
             return CKD_OK;
         }
