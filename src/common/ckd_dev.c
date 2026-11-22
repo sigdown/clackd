@@ -95,6 +95,7 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
 
     struct dirent *entry;
     struct stat st;
+    
     char dest[128];
     int fd;
 
@@ -102,7 +103,7 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
         strncpy(dest, entry->d_name, 5);
 
         if (strcmp(dest, "event") == 0 || strcmp(dest, "mouse") == 0) {
-            if ((fd = open(entry->d_name, O_RDONLY)) < 0) {
+            if ((fd = open(entry->d_name, O_RDONLY)) == -1) {
                 continue;
             }
             struct pollfd pfd = {
@@ -110,7 +111,9 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
                 .events = POLLIN
             };
 
-            if (fstat(fd, &st) 
+            struct ckd_dev_meta meta;
+
+            memcpy(meta.path, entry->
         }
     }
 

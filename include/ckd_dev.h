@@ -8,13 +8,11 @@
 
 #include "ckd_log.h"
 
-#define CKD_DEV_PATH_LEN 256
-#define CKD_DEV_NAME_LEN 64
+#define CKD_DEV_NAME_LEN 256
 
 #define CKD_DEV_CHECK_BIT (bit, arr) ((arr)[bit / 8] & (1 << ((bit) % 8)))
 
 struct ckd_dev_meta {
-    char path[CKD_DEV_PATH_LEN];
     char name[CKD_DEV_NAME_LEN];
     dev_t rdev;
 };
