@@ -11,7 +11,7 @@
 
 #define CKD_DEV_NAME_LEN 256
 
-#define CKD_DEV_CHECK_BIT (bit, arr) ((arr)[bit / 8] & (1 << ((bit) % 8)))
+#define CKD_DEV_CHECK_BIT (bit, arr)((arr)[bit / 8] & (1 << ((bit) % 8)))
 
 struct ckd_dev_meta {
     char name[CKD_DEV_NAME_LEN];
@@ -25,11 +25,17 @@ struct ckd_dev_pool {
     size_t len;
 };
 
-enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp, size_t init_size, struct ckd_err_stack *es);
+enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp,
+                               size_t init_size,
+                               struct ckd_err_stack *es);
 
-enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, const struct ckd_dev_meta dm, struct ckd_err_stack *es);
+enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp,
+                              const struct pollfd pfd,
+                              const struct ckd_dev_meta dm,
+                              struct ckd_err_stack *es);
 
-enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es);
+enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp,
+                               struct ckd_err_stack *es);
 
 bool ckd_dev_filter(int fd);
 

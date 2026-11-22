@@ -15,7 +15,9 @@
 
 #include "ckd_dev.h"
 
-enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp, size_t init_size, struct ckd_err_stack *es)
+enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp,
+                               size_t init_size,
+                               struct ckd_err_stack *es)
 {
     int code = 0;
 
@@ -23,11 +25,12 @@ enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp, size_t init_size, struct
         return CKD_ERR;
     }
 
-    struct ckd_dev_meta *meta_tmp = malloc(sizeof(struct ckd_dev_meta) * init_size);
+    struct ckd_dev_meta *meta_tmp =
+        malloc(sizeof(struct ckd_dev_meta) * init_size);
 
     if (!meta_tmp) {
         code = errno;
-        
+
         ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
         return CKD_ERR;
     }
@@ -36,12 +39,12 @@ enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp, size_t init_size, struct
 
     if (!fds_tmp) {
         code = errno;
-        
+
         ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
         return CKD_ERR;
     }
 
-    *dp = (struct ckd_dev_pool) {
+    *dp = (struct ckd_dev_pool){
         .meta = meta_tmp,
         .fds = fds_tmp,
         .cap = init_size,
@@ -51,12 +54,16 @@ enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp, size_t init_size, struct
     return CKD_OK;
 }
 
-enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, const struct ckd_dev_meta dm, struct ckd_err_stack *es)
+enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp,
+                              const struct pollfd pfd,
+                              const struct ckd_dev_meta dm,
+                              struct ckd_err_stack *es)
 {
     int code = 0;
 
     if (dp->len + 1 > dp->cap) {
-        struct ckd_dev_meta *meta_tmp = realloc(dp->meta, sizeof(struct ckd_dev_meta));
+        struct ckd_dev_meta *meta_tmp =
+            realloc(dp->meta, sizeof(struct ckd_dev_meta));
         code = errno;
 
         if (!meta_tmp) {
@@ -84,7 +91,8 @@ enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp, const struct pollfd pfd, 
     return CKD_OK;
 }
 
-enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es)
+enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp,
+                               struct ckd_err_stack *es)
 {
     int code = 0;
 
@@ -92,14 +100,14 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
 
     if (!dir) {
         code = errno;
-        
+
         ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
         return CKD_ERR;
     }
 
     struct dirent *entry;
     struct stat st;
-    
+
     char dest[128];
     int fd;
 
@@ -110,15 +118,13 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
             if ((fd = open(entry->d_name, O_RDONLY)) == -1) {
                 continue;
             }
-            struct pollfd pfd = {
-                .fd = fd,
-                .events = POLLIN
-            };
+            struct pollfd pfd = {.fd = fd, .events = POLLIN};
 
             struct ckd_dev_meta meta;
 
             if (ioctl(fd, EVIOCGNAME(sizeof(meta.name)), meta.name) == -1) {
-                ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_UNKNOWN_DEV));
+                ckd_err_push(
+                    es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_UNKNOWN_DEV));
                 return CKD_ERR;
             }
 
@@ -130,7 +136,8 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
             printf("%s\n", entry->d_name);
 
             if (ckd_dev_pool_add(dp, pfd, meta, es) != CKD_OK) {
-                ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_DP_ADD));
+                ckd_err_push(es,
+                             CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_DP_ADD));
                 return CKD_ERR;
             }
         }

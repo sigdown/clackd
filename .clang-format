@@ -1,0 +1,34 @@
+# clackd: Unix C style, adapted from the Linux kernel's .clang-format.
+# Source: https://github.com/torvalds/linux/blob/master/.clang-format
+# Target: clang-format 21; four-space indentation instead of kernel tabs.
+BasedOnStyle: LLVM
+Language: Cpp
+
+IndentWidth: 4
+ContinuationIndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 80
+
+# Linux/K&R: function braces on a new line; if/for/while on the same line.
+BreakBeforeBraces: Linux
+IndentCaseLabels: false
+
+# Conventional C pointer spelling: char *name.
+DerivePointerAlignment: false
+PointerAlignment: Right
+SpaceBeforeParens: ControlStatements
+
+# Keep multi-line statements readable.
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+BinPackParameters: OnePerLine
+
+# Preserve explicit include order and comment layout.
+SortIncludes: Never
+IncludeBlocks: Preserve
+ReflowComments: Never
+
+MaxEmptyLinesToKeep: 1

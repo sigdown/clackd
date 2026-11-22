@@ -24,6 +24,6 @@ int main(void)
 
     ckd_dev_pool_print(&dp);
 
-    out_backtrace:
+out_backtrace:
     ckd_backtrace(&es);
 }

@@ -6,7 +6,8 @@
 
 #include "ckd_log.h"
 
-static inline void format_timeval(struct tm *tm, const struct timeval *tv, char *tbuf)
+static inline void
+format_timeval(struct tm *tm, const struct timeval *tv, char *tbuf)
 {
     localtime_r(&tv->tv_sec, tm);
     strftime(tbuf, CKD_TBUF_SIZE, "%y-%m-%d %H:%M:%S", tm);
