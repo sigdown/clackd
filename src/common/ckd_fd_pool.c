@@ -1,5 +1,7 @@
+#include <unistd.h>
 #define _POSIX_C_SOURCE 200809L
 
+#include <fcntl.h>
 #include <stdlib.h>
 #include <errno.h>
 
@@ -50,4 +52,18 @@ enum ckd_res ckd_fd_pool_add(struct ckd_fd_pool *fdp,
     fdp->len += 1;
 
     return CKD_OK;
+}
+
+void ckd_fd_pool_free(struct ckd_fd_pool *fdp)
+{
+    for (size_t i = 0; i < fdp->len; ++i) {
+        struct ckd_fd_entry *cur_entry = &fdp->entries[i];
+        close(cur_entry->pfd.fd);
+    }
+
+    free(fdp->entries);
+    
+    fdp->entries = NULL;
+    fdp->cap = 0;
+    fdp->len = 0;
 }    

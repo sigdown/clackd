@@ -30,4 +30,6 @@ enum ckd_res ckd_fd_pool_add(struct ckd_fd_pool *fdp,
                              struct ckd_fd_entry e,
                              struct ckd_err_stack *es);
 
+void ckd_fd_pool_free(struct ckd_fd_pool *fdp);
+
 #endif
