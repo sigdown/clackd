@@ -5,13 +5,12 @@
 
 #include "ckd_fd_pool.h"
 
-enum ckd_res ckd_fd_pool_init(struct ckd_fd_pool *fdp,
-                      size_t size,
-                      struct ckd_err_stack *es)
+enum ckd_res
+ckd_fd_pool_init(struct ckd_fd_pool *fdp, size_t cap, struct ckd_err_stack *es)
 {
     int code = 0;
 
-    struct ckd_fd_entry *tmp_entry = malloc(sizeof(struct ckd_fd_entry) * size);
+    struct ckd_fd_entry *tmp_entry = malloc(sizeof(struct ckd_fd_entry) * cap);
 
     if (!tmp_entry) {
         code = errno;
@@ -20,7 +19,35 @@ enum ckd_res ckd_fd_pool_init(struct ckd_fd_pool *fdp,
         return CKD_ERR;
     }
 
-    *fdp = (struct ckd_fd_pool){.entries = tmp_entry, .cap = size, .len = 0};
+    *fdp = (struct ckd_fd_pool){.entries = tmp_entry, .cap = cap, .len = 0};
+
+    return CKD_OK;
+}
+
+enum ckd_res ckd_fd_pool_add(struct ckd_fd_pool *fdp,
+                             struct ckd_fd_entry e,
+                             struct ckd_err_stack *es)
+{
+    if (fdp->len == fdp->cap) {
+        int code = 0;
+        size_t new_cap = fdp->cap * 2;
+
+        struct ckd_fd_entry *tmp_entry =
+            realloc(fdp->entries, sizeof(struct ckd_fd_entry) * new_cap);
+
+        if (!tmp_entry) {
+            code = errno;
+
+            ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
+            return CKD_ERR;
+        }
+
+        fdp->entries = tmp_entry;
+        fdp->cap = new_cap;
+    }
+
+    fdp->entries[fdp->len] = e;
+    fdp->len += 1;
 
     return CKD_OK;
 }    

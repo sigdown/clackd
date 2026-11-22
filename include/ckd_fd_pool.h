@@ -23,11 +23,11 @@ struct ckd_fd_pool {
 };
 
 enum ckd_res ckd_fd_pool_init(struct ckd_fd_pool *fdp,
-                              size_t size,
+                              size_t cap,
                               struct ckd_err_stack *es);
 
 enum ckd_res ckd_fd_pool_add(struct ckd_fd_pool *fdp,
-                             struct ckd_fd_entry *e,
+                             struct ckd_fd_entry e,
                              struct ckd_err_stack *es);
 
 #endif
