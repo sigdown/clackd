@@ -28,6 +28,8 @@ const char *ckd_strdom(enum ckd_err_dom dom, int errnum)
 	switch (dom) {
 	case CKD_ERR_DOM_POSIX:
 		return strerror(errnum);
+	case CKD_ERR_DOM_COMMON:
+	    
 	default:
 		return "DKP unknown error";
 	}
@@ -35,7 +37,7 @@ const char *ckd_strdom(enum ckd_err_dom dom, int errnum)
 
 void ckd_backtrace(struct ckd_err_stack *es)
 {
-    for (size_t i = 0; i < CKD_ERR_STACK_CAP; ++i) {
+    for (size_t i = 0; i < es->len; ++i) {
         struct ckd_err_info cur = es->items[i];
         printf("at %s:%d; func: %s, domain: %d, errnum: %d; msg: %s\n", 
             cur.file, cur.line, cur.func, cur.dom, cur.errnum, ckd_strdom(cur.dom, cur.errnum));

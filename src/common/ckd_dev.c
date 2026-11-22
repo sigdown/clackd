@@ -14,7 +14,6 @@
 #include <stdint.h>
 
 #include "ckd_dev.h"
-#include "ckd_log.h"
 
 enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp, size_t init_size, struct ckd_err_stack *es)
 {
@@ -25,17 +24,19 @@ enum ckd_res ckd_dev_pool_init(struct ckd_dev_pool *dp, size_t init_size, struct
     }
 
     struct ckd_dev_meta *meta_tmp = malloc(sizeof(struct ckd_dev_meta) * init_size);
-    code = errno;
 
     if (!meta_tmp) {
+        code = errno;
+        
         ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
         return CKD_ERR;
     }
 
-    struct pollfd *fds_tmp = malloc(sizeof(int) * init_size);
-    code = errno;
+    struct pollfd *fds_tmp = malloc(sizeof(struct pollfd) * init_size);
 
     if (!fds_tmp) {
+        code = errno;
+        
         ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
         return CKD_ERR;
     }
@@ -116,12 +117,17 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
             struct ckd_dev_meta meta;
 
             if (ioctl(fd, EVIOCGNAME(sizeof(meta.name)), meta.name) == -1)
-                memcpy(meta.name, "Undefined event device", 23);
+                snprintf(meta.name, sizeof(meta.name), "Unknown device");
 
             if (fstat(fd, &st) == -1)
                 meta.rdev = -1;
 
             meta.rdev = st.st_rdev;
+
+            if (ckd_dev_pool_add(dp, pfd, meta, es) != CKD_OK) {
+                ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_DP_ADD));
+                return CKD_ERR;
+            }
         }
     }
 

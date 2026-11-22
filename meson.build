@@ -18,6 +18,7 @@ common = static_library(
     'src/common/ckd_err.c',
     'src/common/ckd_event.c',
     'src/common/ckd_log.c',
+    'src/common/ckd_print.c',
     include_directories: inc,
 )
 

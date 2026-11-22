@@ -26,7 +26,9 @@ enum ckd_err_dom {
 
 enum ckd_err_common {
     CKD_ERR_NONE = 0,
-    CKD_ERR_FORM = -1,
+    CKD_ERR_DP_INIT = -1,
+    CKD_ERR_DP_SCAN = -2,
+    CKD_ERR_DP_ADD = -3,
 };
 
 struct ckd_err_info {

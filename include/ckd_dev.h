@@ -2,11 +2,12 @@
 #define CKD_DEV_H
 
 #include <poll.h>
-#include <stddef.h>
 #include <sys/types.h>
+#include <stdbool.h>
+#include <stddef.h>
 #include <dirent.h>
 
-#include "ckd_log.h"
+#include "ckd_err.h"
 
 #define CKD_DEV_NAME_LEN 256
 
