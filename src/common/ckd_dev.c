@@ -1,3 +1,5 @@
+#include <linux/input.h>
+#include <sys/ioctl.h>
 #include <sys/poll.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -113,7 +115,13 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
 
             struct ckd_dev_meta meta;
 
-            memcpy(meta.path, entry->
+            if (ioctl(fd, EVIOCGNAME(sizeof(meta.name)), meta.name) == -1)
+                memcpy(meta.name, "Undefined event device", 23);
+
+            if (fstat(fd, &st) == -1)
+                meta.rdev = -1;
+
+            meta.rdev = st.st_rdev;
         }
     }
 
