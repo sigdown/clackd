@@ -1,4 +1,3 @@
-#include <linux/input-event-codes.h>
 #define _POSIX_C_SOURCE 200809L
 
 #include <linux/input.h>

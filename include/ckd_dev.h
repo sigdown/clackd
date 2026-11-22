@@ -13,29 +13,6 @@
 
 #define CKD_DEV_CHECK_BIT(bit, arr)((arr)[bit / 8] & (1 << ((bit) % 8)))
 
-enum ckd_fd_type {
-    CKD_FD_DEV,
-    CKD_FD_INOTIFY
-};
-
-struct ckd_dev_node {
-    char name[CKD_DEV_NAME_LEN];
-    dev_t rdev;
-};
-
-struct ckd_fd_entry {
-    struct pollfd pfd;
-    enum ckd_fd_type type;
-
-    struct dev_node *dev;
-};
-
-struct ckd_fd_pool {
-    struct ckd_fd_entry *fds;
-    size_t cap;
-    size_t len;
-};
-
 struct ckd_dev_pool {
     struct pollfd *fds;
     struct ckd_dev_meta *meta;

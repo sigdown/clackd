@@ -1,0 +1,33 @@
+#ifndef CKD_FD_POOL_H
+#define CKD_FD_POOL_H
+
+#include <poll.h>
+#include <stddef.h>
+
+#include "ckd_err.h"
+
+enum ckd_fd_type {
+    CKD_FD_DEV,
+    CKD_FD_INOTIFY,
+};
+
+struct ckd_fd_entry {
+    struct pollfd pfd;
+    enum ckd_fd_type type;
+};
+
+struct ckd_fd_pool {
+    struct ckd_fd_entry *entries;
+    size_t cap;
+    size_t len;
+};
+
+enum ckd_res ckd_fd_pool_init(struct ckd_fd_pool *fdp,
+                              size_t size,
+                              struct ckd_err_stack *es);
+
+enum ckd_res ckd_fd_pool_add(struct ckd_fd_pool *fdp,
+                             struct ckd_fd_entry *e,
+                             struct ckd_err_stack *es);
+
+#endif
