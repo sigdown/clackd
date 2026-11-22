@@ -29,10 +29,26 @@ const char *ckd_strdom(enum ckd_err_dom dom, int errnum)
 	case CKD_ERR_DOM_POSIX:
 		return strerror(errnum);
 	case CKD_ERR_DOM_COMMON:
-	    
+	    return ckd_strerr_dev(errnum);
 	default:
-		return "DKP unknown error";
+		return "clackd unknown error";
 	}
+}
+
+const char *ckd_strerr_dev(int errnum)
+{
+    switch (errnum) {
+        case CKD_ERR_DP_INIT:
+            return "Failed to init clackd device pool";
+        case CKD_ERR_DP_ADD:
+            return "Failed to add device to device pool";
+        case CKD_ERR_DP_SCAN:
+            return "Failed to scan device directory";
+        case CKD_ERR_UNKNOWN_DEV:
+            return "Unknown input device";
+        default:
+            return "Unknown device error";
+    }
 }
 
 void ckd_backtrace(struct ckd_err_stack *es)

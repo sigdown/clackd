@@ -117,8 +117,10 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp, struct ckd_err_stack *es
 
             struct ckd_dev_meta meta;
 
-            if (ioctl(fd, EVIOCGNAME(sizeof(meta.name)), meta.name) == -1)
-                snprintf(meta.name, sizeof(meta.name), "Unknown device");
+            if (ioctl(fd, EVIOCGNAME(sizeof(meta.name)), meta.name) == -1) {
+                ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_UNKNOWN_DEV));
+                return CKD_ERR;
+            }
 
             if (fstat(fd, &st) == -1)
                 meta.rdev = -1;
