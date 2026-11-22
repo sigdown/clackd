@@ -1,3 +1,5 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include <linux/input.h>
 #include <sys/ioctl.h>
 #include <sys/poll.h>
@@ -61,27 +63,32 @@ enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp,
 {
     int code = 0;
 
-    if (dp->len + 1 > dp->cap) {
+    if (dp->len == dp->cap) {
+        size_t new_cap = dp->cap + 1;
+        
         struct ckd_dev_meta *meta_tmp =
-            realloc(dp->meta, sizeof(struct ckd_dev_meta));
-        code = errno;
+            realloc(dp->meta, sizeof(struct ckd_dev_meta) * new_cap);
 
         if (!meta_tmp) {
+            code = errno;
+            
             ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
             return CKD_ERR;
         }
 
-        struct pollfd *fds_tmp = realloc(dp->fds, sizeof(struct pollfd));
-        code = errno;
+        dp->meta = meta_tmp;
+
+        struct pollfd *fds_tmp = realloc(dp->fds, sizeof(struct pollfd) * new_cap);
 
         if (!fds_tmp) {
+            code = errno;
+            
             ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
             return CKD_ERR;
         }
 
         dp->fds = fds_tmp;
-        dp->meta = meta_tmp;
-        dp->cap += 1;
+        dp->cap = new_cap;
     }
 
     dp->meta[dp->len] = dm;
@@ -107,42 +114,42 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp,
 
     struct dirent *entry;
     struct stat st;
-
-    char dest[128];
+    
     int fd;
 
     while ((entry = readdir(dir)) != NULL) {
-        strncpy(dest, entry->d_name, 5);
+        if (strncmp(entry->d_name, "event", 5) != 0) {
+            continue;
+        }
 
-        if (strcmp(dest, "event") != 0) {
-            if ((fd = open(entry->d_name, O_RDONLY)) == -1) {
-                continue;
-            }
-            struct pollfd pfd = {.fd = fd, .events = POLLIN};
-
-            struct ckd_dev_meta meta;
-
-            if (ioctl(fd, EVIOCGNAME(sizeof(meta.name)), meta.name) == -1) {
-                ckd_err_push(
-                    es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_UNKNOWN_DEV));
-                return CKD_ERR;
-            }
-
-            if (fstat(fd, &st) == -1)
-                meta.rdev = -1;
-
-            meta.rdev = st.st_rdev;
-
+        if ((fd = openat(dirfd(dir), entry->d_name, O_RDONLY)) == -1) {
+            code = errno;
             printf("%s\n", entry->d_name);
+            perror("opening fd error!");
+            continue;
+        }
+        
+        struct pollfd pfd = {.fd = fd, .events = POLLIN};
 
-            if (ckd_dev_pool_add(dp, pfd, meta, es) != CKD_OK) {
-                ckd_err_push(es,
-                             CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_DP_ADD));
-                return CKD_ERR;
-            }
+        struct ckd_dev_meta meta;
+
+        if (ioctl(fd, EVIOCGNAME(sizeof(meta.name)), meta.name) == -1) {
+            ckd_err_push(es,
+                         CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_UNKNOWN_DEV));
+            return CKD_ERR;
+        }
+
+        if (fstat(fd, &st) == -1)
+            meta.rdev = -1;
+
+        meta.rdev = st.st_rdev;
+
+        if (ckd_dev_pool_add(dp, pfd, meta, es) != CKD_OK) {
+            ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_DP_ADD));
+            return CKD_ERR;
         }
     }
-
+    
     closedir(dir);
     return CKD_OK;
 }
