@@ -13,11 +13,11 @@ int main(void)
     ckd_err_stack_init(&st);
 
     int fd = open("/dev/input/event2", O_RDONLY);
-    printf("%d\n", EV_KEY);
-    uint8_t buf[4];
 
-    ioctl(fd, EVIOCGBIT(0, sizeof(buf)), &buf);
-    printf("0x%02x\n", buf[0]);
-    
+    struct input_id id;
+
+    ioctl(fd, EVIOCGID, &id);
+    printf("%d, %d, %d, %d\n", id.bustype, id.vendor, id.product, id.version);
+
     return EXIT_SUCCESS;
 }

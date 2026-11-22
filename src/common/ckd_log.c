@@ -1,3 +1,5 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdio.h>
 #include <sys/time.h>
 #include <time.h>
@@ -16,7 +18,7 @@ void ckd_event_log(const struct input_event *ie)
     struct tm tm;
 
     format_timeval(&tm, &ie->time, tbuf);
-    
+
     printf("[%s]", tbuf);
     printf("type=%d", ie->type);
     printf("code=%d", ie->code);

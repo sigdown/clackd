@@ -10,8 +10,6 @@ project(
     ]
 )
 
-pipewire_dep = dependency('libpipewire-0.3', required: true)
-
 inc = include_directories('include')
 
 common = static_library(
@@ -21,7 +19,6 @@ common = static_library(
     'src/common/ckd_event.c',
     'src/common/ckd_log.c',
     include_directories: inc,
-    dependencies: pipewire_dep
 )
 
 daemon = executable(
