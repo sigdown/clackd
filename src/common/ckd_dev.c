@@ -65,24 +65,24 @@ enum ckd_res ckd_dev_pool_add(struct ckd_dev_pool *dp,
 
     if (dp->len == dp->cap) {
         size_t new_cap = dp->cap + 1;
-        
+
         struct ckd_dev_meta *meta_tmp =
             realloc(dp->meta, sizeof(struct ckd_dev_meta) * new_cap);
 
         if (!meta_tmp) {
             code = errno;
-            
+
             ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
             return CKD_ERR;
         }
 
         dp->meta = meta_tmp;
-
-        struct pollfd *fds_tmp = realloc(dp->fds, sizeof(struct pollfd) * new_cap);
+        struct pollfd *fds_tmp =
+            realloc(dp->fds, sizeof(struct pollfd) * new_cap);
 
         if (!fds_tmp) {
             code = errno;
-            
+
             ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
             return CKD_ERR;
         }
@@ -102,7 +102,6 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp,
                                struct ckd_err_stack *es)
 {
     int code = 0;
-
     DIR *dir = opendir("/dev/input/");
 
     if (!dir) {
@@ -114,8 +113,9 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp,
 
     struct dirent *entry;
     struct stat st;
-    
+
     int fd;
+    bool dev_ok;
 
     while ((entry = readdir(dir)) != NULL) {
         if (strncmp(entry->d_name, "event", 5) != 0) {
@@ -124,41 +124,68 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_dev_pool *dp,
 
         if ((fd = openat(dirfd(dir), entry->d_name, O_RDONLY)) == -1) {
             code = errno;
-            printf("%s\n", entry->d_name);
-            perror("opening fd error!");
             continue;
         }
-        
-        struct pollfd pfd = {.fd = fd, .events = POLLIN};
 
+        struct pollfd pfd = {.fd = fd, .events = POLLIN};
         struct ckd_dev_meta meta;
 
         if (ioctl(fd, EVIOCGNAME(sizeof(meta.name)), meta.name) == -1) {
-            ckd_err_push(es,
-                         CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_UNKNOWN_DEV));
-            return CKD_ERR;
+            goto out_cleanup;
+        }
+
+        if (ckd_dev_check(fd, &dev_ok) != CKD_OK) {
+            goto out_cleanup;
+        }
+
+        if (!dev_ok) {
+            goto out_cleanup;
         }
 
         if (fstat(fd, &st) == -1)
             meta.rdev = -1;
-
         meta.rdev = st.st_rdev;
 
         if (ckd_dev_pool_add(dp, pfd, meta, es) != CKD_OK) {
             ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_DP_ADD));
             return CKD_ERR;
         }
+
+        continue;
+
+    out_cleanup:
+        close(fd);
+        continue;
     }
-    
+
     closedir(dir);
     return CKD_OK;
 }
 
-bool ckd_dev_filter(int fd)
+enum ckd_res ckd_dev_check(int fd, bool *ok)
 {
-    uint8_t buf[4];
+    uint8_t evbit[EV_MAX / 8 + 1] = {0};
+    uint8_t keybit[KEY_MAX / 8 + 1] = {0};
 
-    return true;
+    if (ioctl(fd, EVIOCGBIT(0, sizeof(evbit)), evbit) == -1) {
+        return CKD_ERR;
+    }
+
+    if (CKD_DEV_CHECK_BIT(EV_KEY, evbit)) {
+        if (ioctl(fd, EVIOCGBIT(EV_KEY, sizeof(keybit)), keybit) == -1)
+            return CKD_ERR;
+        if (CKD_DEV_CHECK_BIT(KEY_ENTER, keybit) ||
+            CKD_DEV_CHECK_BIT(KEY_A, keybit) ||
+            CKD_DEV_CHECK_BIT(KEY_SPACE, keybit) ||
+            CKD_DEV_CHECK_BIT(KEY_LEFTSHIFT, keybit) ||
+            CKD_DEV_CHECK_BIT(KEY_Z, keybit)) {
+            *ok = true;
+            return CKD_OK;
+        }
+        *ok = false;
+    }
+    *ok = false;
+    return CKD_OK;
 }
 
 void ckd_dev_pool_free(struct ckd_dev_pool *dp)
