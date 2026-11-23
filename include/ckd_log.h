@@ -9,6 +9,6 @@
 
 void ckd_event_log(const struct input_event *ie);
 
-void ckd_fault_log(enum ckd_err_dom dom, int errnum);
+void ckd_fault_log(const char *msg, enum ckd_err_dom dom, int errnum);
 
 #endif

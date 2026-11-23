@@ -12,7 +12,6 @@
 #include <string.h>
 #include <fcntl.h>
 #include <stdint.h>
-#include <stdio.h>
 
 #include "ckd_dev.h"
 #include "ckd_fd_pool.h"
@@ -36,17 +35,17 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
 
     while ((entry = readdir(dir)) != NULL) {
         if (strncmp(entry->d_name, "event", 5) != 0) {
+            ckd_fault_log("fault log", CKD_ERR_DOM_POSIX, errno);
             continue;
         }
 
         if ((fd = openat(dirfd(dir), entry->d_name, O_RDONLY)) == -1) {
-            ckd_fault_log(CKD_ERR_DOM_POSIX, errno);
+            ckd_fault_log("fault log", CKD_ERR_DOM_POSIX, errno);
             continue;
         }
 
         if (ckd_dev_check(fd, &dev_ok) != CKD_OK) {
-            ckd_fault_log(CKD_ERR_DOM_POSIX, errno);
-            printf("hi!\n");
+            ckd_fault_log("fault log", CKD_ERR_DOM_POSIX, errno);
             goto out_cleanup;
         }
 
@@ -65,13 +64,13 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
 
         if (ioctl(fd, EVIOCGNAME(sizeof(entry.opt.evdev.name)),
                   entry.opt.evdev.name) < 0) {
-            ckd_fault_log(CKD_ERR_DOM_POSIX, errno);
+            ckd_fault_log("fault log", CKD_ERR_DOM_POSIX, errno);
             strcpy(entry.opt.evdev.name, "Undefined input device");
         }
 
         if (fstat(fd, &st) != 0) {
             entry.opt.evdev.rdev = -1;
-            ckd_fault_log(CKD_ERR_DOM_POSIX, errno);
+            ckd_fault_log("fault log", CKD_ERR_DOM_POSIX, errno);
         }
         entry.opt.evdev.rdev = st.st_rdev;
 
@@ -80,7 +79,7 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
             int err = CKD_ERR_FDP_ADD;
             
             ckd_err_push(es, CKD_ERR_INFO(dom, err));
-            ckd_fault_log(dom, err);
+            ckd_fault_log("fault log", dom, err);
                 
             close(fd);
             closedir(dir);

@@ -7,26 +7,31 @@
 #include "ckd_log.h"
 
 static inline void
-format_timeval(struct tm *tm, const struct timeval *tv, char *tbuf)
+format_timeval(struct tm *tm, const struct timeval *tv, char *time_buf)
 {
     localtime_r(&tv->tv_sec, tm);
-    strftime(tbuf, CKD_TIME_BUF_SIZE, "%y-%m-%d %H:%M:%S", tm);
+    strftime(time_buf, CKD_TIME_BUF_SIZE, "%y-%m-%d %H:%M:%S", tm);
 }
 
 void ckd_event_log(const struct input_event *ie)
 {
-    char tbuf[CKD_TIME_BUF_SIZE];
+    char time_buf[CKD_TIME_BUF_SIZE];
     struct tm tm;
 
-    format_timeval(&tm, &ie->time, tbuf);
+    format_timeval(&tm, &ie->time, time_buf);
 
-    printf("[%s]", tbuf);
-    printf("type=%d", ie->type);
-    printf("code=%d", ie->code);
-    printf("value=%d\n", ie->value);
+    printf("[%s]; type=%d; code=%d; value=%d\n", time_buf, ie->type, ie->code,
+           ie->value);
 }
 
-void ckd_fault_log(enum ckd_err_dom dom, int errnum)
+void ckd_fault_log(const char *msg, enum ckd_err_dom dom, int errnum)
 {
-    fprintf(stderr, "%s\n", ckd_strdom(dom, errnum));
-}    
+    char time_buf[CKD_TIME_BUF_SIZE];
+    struct timeval tv;
+    struct tm tm;
+
+    gettimeofday(&tv, 0);
+    format_timeval(&tm, &tv, time_buf);
+    
+    fprintf(stderr, "[%s] msg: %s; %s\n", time_buf, msg, ckd_strdom(dom, errnum));
+}
