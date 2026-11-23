@@ -17,8 +17,7 @@
 #include "ckd_fd_pool.h"
 #include "ckd_log.h"
 
-enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
-                               struct ckd_err_stack *es)
+enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
 {
     DIR *dir = opendir("/dev/input/");
 
@@ -54,13 +53,10 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
         }
 
         struct ckd_fd_entry entry = {
-            .pfd =
-                {
-                    .fd = fd,
-                    .events = POLLIN,
-                },
             .type = CKD_FD_DEV,
         };
+
+        struct pollfd pfd = {.fd = fd, .events = POLLIN};
 
         if (ioctl(fd, EVIOCGNAME(sizeof(entry.opt.evdev.name)),
                   entry.opt.evdev.name) < 0) {
@@ -74,13 +70,13 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
         }
         entry.opt.evdev.rdev = st.st_rdev;
 
-        if (ckd_fd_pool_add(fdp, entry, es) != CKD_OK) {
+        if (ckd_fd_pool_add(fdp, entry, pfd, es) != CKD_OK) {
             int dom = CKD_ERR_DOM_FDP;
             int err = CKD_ERR_FDP_ADD;
-            
+
             ckd_err_push(es, CKD_ERR_INFO(dom, err));
             ckd_fault_log("fault log", dom, err);
-                
+
             close(fd);
             closedir(dir);
             return CKD_ERR;

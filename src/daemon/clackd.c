@@ -18,12 +18,12 @@ int main(void)
     ckd_err_stack_init(&es);
 
     struct ckd_fd_pool fdp;
-    
+
     if (ckd_fd_pool_init(&fdp, 8, &es) != CKD_OK) {
         ckd_err_push(&es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_INIT));
         goto out_cleanup;
     }
-    
+
     int inot_fd = inotify_init1(O_NONBLOCK | IN_CLOEXEC);
 
     if (inot_fd == -1) {
@@ -35,26 +35,27 @@ int main(void)
 
     if (wd == -1) {
         ckd_err_push(&es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, errno));
+        close(inot_fd);
         goto out_cleanup;
     }
 
-    struct ckd_fd_entry entry = {
-        .pfd = {.fd = inot_fd, .events = POLLIN},
-        .type = CKD_FD_INOTIFY,
-        .opt.inotify.wd = wd
-    };
+    struct ckd_fd_entry entry = {.type = CKD_FD_INOTIFY, .opt.inotify.wd = wd};
 
-    if (ckd_fd_pool_add(&fdp, entry, &es) != CKD_OK) {
+    struct pollfd pfd = {.fd = inot_fd, .events = POLLIN};
+
+    if (ckd_fd_pool_add(&fdp, entry, pfd, &es) != CKD_OK) {
         ckd_err_push(&es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_ADD));
+        close(inot_fd);
         goto out_cleanup;
     }
 
     if (ckd_dev_scan(&fdp, &es) != CKD_OK) {
         ckd_err_push(&es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_INIT));
+        close(inot_fd);
         goto out_cleanup;
     }
 
-out_cleanup:
+out_cleanup: 
     ckd_fd_pool_free(&fdp);
     ckd_backtrace(&es);
     return EXIT_FAILURE;

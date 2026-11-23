@@ -14,7 +14,6 @@ enum ckd_fd_type {
 };
 
 struct ckd_fd_entry {
-    struct pollfd pfd;
     enum ckd_fd_type type;
 
     union {
@@ -31,6 +30,7 @@ struct ckd_fd_entry {
 
 struct ckd_fd_pool {
     struct ckd_fd_entry *entries;
+    struct pollfd *fds;
     size_t cap;
     size_t len;
 };
@@ -41,6 +41,7 @@ enum ckd_res ckd_fd_pool_init(struct ckd_fd_pool *fdp,
 
 enum ckd_res ckd_fd_pool_add(struct ckd_fd_pool *fdp,
                              struct ckd_fd_entry e,
+                             struct pollfd pfd,
                              struct ckd_err_stack *es);
 
 void ckd_fd_pool_free(struct ckd_fd_pool *fdp);
