@@ -21,7 +21,7 @@
 enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
                                struct ckd_err_stack *es)
 {
-    DIR *dir = opendir("/dev/inputed/");
+    DIR *dir = opendir("/dev/input/");
 
     if (!dir) {
         ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, errno));
