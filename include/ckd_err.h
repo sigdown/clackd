@@ -19,15 +19,13 @@ enum ckd_res {
 enum ckd_err_dom {
     CKD_ERR_DOM_NONE = 0,
     CKD_ERR_DOM_POSIX = -1,
-    CKD_ERR_DOM_COMMON = -2,
+    CKD_ERR_DOM_FDP = -2,
 };
 
-enum ckd_err_dev {
+enum ckd_err_fd_pool {
     CKD_ERR_NONE = 0,
-    CKD_ERR_DP_INIT = -1,
-    CKD_ERR_DP_SCAN = -2,
-    CKD_ERR_DP_ADD = -3,
-    CKD_ERR_UNKNOWN_DEV = -4,
+    CKD_ERR_FDP_INIT = -1,
+    CKD_ERR_FDP_ADD = -2,
 };
 
 struct ckd_err_info {
@@ -50,6 +48,6 @@ void ckd_err_push(struct ckd_err_stack *es, struct ckd_err_info info);
 
 const char *ckd_strdom(enum ckd_err_dom dom, int errnum);
 
-const char *ckd_strerr_dev(int errnum);
+const char *ckd_strerr_fd_pool(int errnum);
 
 void ckd_backtrace(struct ckd_err_stack *es);

@@ -28,26 +28,22 @@ const char *ckd_strdom(enum ckd_err_dom dom, int errnum)
     switch (dom) {
     case CKD_ERR_DOM_POSIX:
         return strerror(errnum);
-    case CKD_ERR_DOM_COMMON:
-        return ckd_strerr_dev(errnum);
+    case CKD_ERR_DOM_FDP:
+        return ckd_strerr_fd_pool(errnum);
     default:
         return "clackd unknown error";
     }
 }
 
-const char *ckd_strerr_dev(int errnum)
+const char *ckd_strerr_fd_pool(int errnum)
 {
     switch (errnum) {
-    case CKD_ERR_DP_INIT:
-        return "Failed to init clackd device pool";
-    case CKD_ERR_DP_ADD:
-        return "Failed to add device to device pool";
-    case CKD_ERR_DP_SCAN:
-        return "Failed to scan device directory";
-    case CKD_ERR_UNKNOWN_DEV:
-        return "Unknown input device";
+    case CKD_ERR_FDP_INIT:
+        return "Failed to init clackd fd pool";
+    case CKD_ERR_FDP_ADD:
+        return "Failed to add fd to pool";
     default:
-        return "Unknown device error";
+        return "Unknown fd pool error";
     }
 }
 

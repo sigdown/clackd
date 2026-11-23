@@ -14,17 +14,16 @@
 #include <stdint.h>
 
 #include "ckd_dev.h"
+#include "ckd_fd_pool.h"
+#include "ckd_log.h"
 
 enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
                                struct ckd_err_stack *es)
 {
-    int code = 0;
     DIR *dir = opendir("/dev/input/");
 
     if (!dir) {
-        code = errno;
-
-        ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, code));
+        ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, errno));
         return CKD_ERR;
     }
 
@@ -40,11 +39,12 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
         }
 
         if ((fd = openat(dirfd(dir), entry->d_name, O_RDONLY)) == -1) {
-            code = errno;
+            ckd_fault_log(CKD_ERR_DOM_POSIX, errno);
             continue;
         }
 
         if (ckd_dev_check(fd, &dev_ok) != CKD_OK) {
+            ckd_fault_log(CKD_ERR_DOM_POSIX, errno);
             goto out_cleanup;
         }
 
@@ -61,15 +61,25 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
             .type = CKD_FD_DEV,
         };
 
-        if (ioctl(fd, EVIOCGNAME(sizeof(entry.opt.evdev.name)), entry.opt.evdev.name) < 0)
-                strcpy(entry.opt.evdev.name, "Undefined input device");
+        if (ioctl(fd, EVIOCGNAME(sizeof(entry.opt.evdev.name)),
+                  entry.opt.evdev.name) < 0) {
+            ckd_fault_log(CKD_ERR_DOM_POSIX, errno);
+            strcpy(entry.opt.evdev.name, "Undefined input device");
+        }
 
-        if (fstat(fd, &st) != 0)
+        if (fstat(fd, &st) != 0) {
             entry.opt.evdev.rdev = -1;
+            ckd_fault_log(CKD_ERR_DOM_POSIX, errno)
+        }
         entry.opt.evdev.rdev = st.st_rdev;
 
         if (ckd_fd_pool_add(fdp, entry, es) != CKD_OK) {
-            ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_DP_ADD));
+            int dom = CKD_ERR_DOM_FDP;
+            int err = CKD_ERR_FDP_ADD;
+            
+            ckd_err_push(es, CKD_ERR_INFO(dom, err));
+            ckd_fault_log(dom, err);
+                
             close(fd);
             closedir(dir);
             return CKD_ERR;

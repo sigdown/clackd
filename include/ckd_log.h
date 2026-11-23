@@ -3,8 +3,12 @@
 
 #include <linux/input.h>
 
-#define CKD_TBUF_SIZE 32
+#include "ckd_err.h"
+
+#define CKD_TIME_BUF_SIZE 32
 
 void ckd_event_log(const struct input_event *ie);
+
+void ckd_fault_log(enum ckd_err_dom dom, int errnum);
 
 #endif
