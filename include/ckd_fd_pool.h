@@ -1,6 +1,8 @@
 #ifndef CKD_FD_POOL_H
 #define CKD_FD_POOL_H
 
+#include <sys/types.h>
+
 #include <poll.h>
 #include <stddef.h>
 
@@ -14,6 +16,17 @@ enum ckd_fd_type {
 struct ckd_fd_entry {
     struct pollfd pfd;
     enum ckd_fd_type type;
+
+    union {
+    struct {
+        char name[128];
+        dev_t rdev;
+    } evdev;
+    
+    struct {
+        int wd;
+    } inotify;
+    } opt;
 };
 
 struct ckd_fd_pool {

@@ -15,7 +15,7 @@
 
 #include "ckd_dev.h"
 
-enum ckd_res ckd_dev_pool_scan(struct ckd_fd_pool *fdp,
+enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
                                struct ckd_err_stack *es)
 {
     int code = 0;
@@ -29,6 +29,7 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_fd_pool *fdp,
     }
 
     struct dirent *entry;
+    struct stat st;
 
     int fd;
     bool dev_ok;
@@ -43,8 +44,6 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_fd_pool *fdp,
             continue;
         }
 
-        struct pollfd pfd = {.fd = fd, .events = POLLIN};
-
         if (ckd_dev_check(fd, &dev_ok) != CKD_OK) {
             goto out_cleanup;
         }
@@ -54,12 +53,25 @@ enum ckd_res ckd_dev_pool_scan(struct ckd_fd_pool *fdp,
         }
 
         struct ckd_fd_entry entry = {
-            .pfd = pfd,
-            .type = CKD_FD_DEV
+            .pfd =
+                {
+                    .fd = fd,
+                    .events = POLLIN,
+                },
+            .type = CKD_FD_DEV,
         };
+
+        if (ioctl(fd, EVIOCGNAME(sizeof(entry.opt.evdev.name)), entry.opt.evdev.name) < 0)
+                strcpy(entry.opt.evdev.name, "Undefined input device");
+
+        if (fstat(fd, &st) != 0)
+            entry.opt.evdev.rdev = -1;
+        entry.opt.evdev.rdev = st.st_rdev;
 
         if (ckd_fd_pool_add(fdp, entry, es) != CKD_OK) {
             ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_COMMON, CKD_ERR_DP_ADD));
+            close(fd);
+            closedir(dir);
             return CKD_ERR;
         }
 
