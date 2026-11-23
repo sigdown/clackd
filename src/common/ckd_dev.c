@@ -12,6 +12,7 @@
 #include <string.h>
 #include <fcntl.h>
 #include <stdint.h>
+#include <stdio.h>
 
 #include "ckd_dev.h"
 #include "ckd_fd_pool.h"
@@ -20,7 +21,7 @@
 enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
                                struct ckd_err_stack *es)
 {
-    DIR *dir = opendir("/dev/input/");
+    DIR *dir = opendir("/dev/inputed/");
 
     if (!dir) {
         ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, errno));
@@ -45,6 +46,7 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
 
         if (ckd_dev_check(fd, &dev_ok) != CKD_OK) {
             ckd_fault_log(CKD_ERR_DOM_POSIX, errno);
+            printf("hi!\n");
             goto out_cleanup;
         }
 
@@ -69,7 +71,7 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp,
 
         if (fstat(fd, &st) != 0) {
             entry.opt.evdev.rdev = -1;
-            ckd_fault_log(CKD_ERR_DOM_POSIX, errno)
+            ckd_fault_log(CKD_ERR_DOM_POSIX, errno);
         }
         entry.opt.evdev.rdev = st.st_rdev;
 

@@ -7,7 +7,6 @@
 #include <unistd.h>
 
 #include "ckd_dev.h"
-#include "ckd_print.h"
 
 int main(void)
 {
@@ -25,8 +24,6 @@ int main(void)
         ckd_err_push(&es, CKD_ERR_INFO(0, 0));
         goto out_backtrace;
     }
-
-    ckd_dev_pool_print(&fdp);
 
 out_backtrace:
     ckd_backtrace(&es);

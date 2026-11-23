@@ -1,3 +1,6 @@
+#ifndef CKD_ERR_H
+#define CKD_ERR_H
+
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -51,3 +54,5 @@ const char *ckd_strdom(enum ckd_err_dom dom, int errnum);
 const char *ckd_strerr_fd_pool(int errnum);
 
 void ckd_backtrace(struct ckd_err_stack *es);
+
+#endif
