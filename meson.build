@@ -25,10 +25,16 @@ common = static_library(
     include_directories: inc,
 )
 
+audio = static_library(
+    'clackd_audio',
+    'src/audio/ckd_alsa.c',
+    include_directories: inc,
+)
+
 daemon = executable(
     'clackd',
     'src/daemon/clackd.c',
     include_directories: inc,
-    link_with: common,
+    link_with: [common, audio],
     dependencies: alsa_dep
 )
