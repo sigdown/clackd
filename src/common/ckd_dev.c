@@ -17,7 +17,7 @@
 #include "ckd_fd_pool.h"
 #include "ckd_event.h"
 
-enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
+enum ckd_res ckd_evdev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
 {
     DIR *dir = opendir("/dev/input/");
 
@@ -41,7 +41,7 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
             continue;
         }
 
-        if (ckd_dev_check(fd, &dev_ok) != CKD_OK) {
+        if (ckd_evdev_check(fd, &dev_ok) != CKD_OK) {
             goto out_cleanup;
         }
 
@@ -52,8 +52,8 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
         struct pollfd pfd = {.fd = fd, .events = POLLIN};
 
         struct ckd_fd_entry fde = {
-            .type = CKD_FD_DEV,
-            .handle = ckd_dev_handle
+            .type = CKD_FD_EVDEV,
+            .handle = ckd_evdev_handle
         };
 
         if (ioctl(fd, EVIOCGNAME(sizeof(fde.opt.evdev.name)),
@@ -85,7 +85,7 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
     return CKD_OK;
 }
 
-enum ckd_res ckd_dev_check(int fd, bool *ok)
+enum ckd_res ckd_evdev_check(int fd, bool *ok)
 {
     uint8_t evbit[EV_MAX / 8 + 1] = {0};
     uint8_t keybit[KEY_MAX / 8 + 1] = {0};

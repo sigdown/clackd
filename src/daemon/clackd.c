@@ -52,7 +52,7 @@ int main(void)
         goto out_cleanup;
     }
 
-    if (ckd_dev_scan(&fdp, &es) != CKD_OK) {
+    if (ckd_evdev_scan(&fdp, &es) != CKD_OK) {
         ckd_err_push(&es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_INIT));
         close(inot_fd);
         goto out_cleanup;

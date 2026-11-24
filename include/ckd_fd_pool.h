@@ -9,7 +9,7 @@
 #include "ckd_err.h"
 
 enum ckd_fd_type {
-    CKD_FD_DEV,
+    CKD_FD_EVDEV,
     CKD_FD_INOTIFY,
 };
 

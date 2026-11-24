@@ -13,8 +13,8 @@
 
 #define CKD_DEV_CHECK_BIT(bit, arr)((arr)[bit / 8] & (1 << ((bit) % 8)))
 
-enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es);
+enum ckd_res ckd_evdev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es);
 
-enum ckd_res ckd_dev_check(int fd, bool *ok);
+enum ckd_res ckd_evdev_check(int fd, bool *ok);
 
 #endif

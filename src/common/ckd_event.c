@@ -17,7 +17,7 @@ enum ckd_res ckd_inotify_handle(struct pollfd *pfd, struct ckd_fd_entry *fde)
 
 // it's just stub now, don't worry
 
-enum ckd_res ckd_dev_handle(struct pollfd *pfd, struct ckd_fd_entry *fde)
+enum ckd_res ckd_evdev_handle(struct pollfd *pfd, struct ckd_fd_entry *fde)
 {
     struct input_event ie;
 
