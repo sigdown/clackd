@@ -8,8 +8,11 @@
 #include "ckd_fd_pool.h"
 #include "ckd_log.h"
 
+// this is stub to
+
 enum ckd_res ckd_inotify_handle(struct pollfd *pfd, struct ckd_fd_entry *fde)
 {
+    return CKD_OK;
 }
 
 // it's just stub now, don't worry

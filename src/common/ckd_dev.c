@@ -1,3 +1,4 @@
+#include "ckd_event.h"
 #define _POSIX_C_SOURCE 200809L
 
 #include <linux/input.h>
@@ -46,12 +47,13 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
         if (!dev_ok) {
             goto out_cleanup;
         }
+        
+        struct pollfd pfd = {.fd = fd, .events = POLLIN};
 
         struct ckd_fd_entry fde = {
             .type = CKD_FD_DEV,
+            .handle = ckd_dev_handle
         };
-
-        struct pollfd pfd = {.fd = fd, .events = POLLIN};
 
         if (ioctl(fd, EVIOCGNAME(sizeof(fde.opt.evdev.name)),
                   fde.opt.evdev.name) < 0) {
