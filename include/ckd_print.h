@@ -1,8 +1,8 @@
 #ifndef CKD_PRINT_H
 #define CKD_PRINT_H
 
-#include "ckd_dev.h"
+#include "ckd_fd_pool.h"
 
-void ckd_dev_pool_print(const struct ckd_dev_pool *dp);
+void ckd_fd_pool_print(const struct ckd_fd_pool *fdp);
 
 #endif

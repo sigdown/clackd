@@ -15,8 +15,6 @@
 
 #include "ckd_dev.h"
 #include "ckd_fd_pool.h"
-#include "ckd_log.h"
-
 enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
 {
     DIR *dir = opendir("/dev/input/");
@@ -34,17 +32,14 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
 
     while ((entry = readdir(dir)) != NULL) {
         if (strncmp(entry->d_name, "event", 5) != 0) {
-            ckd_fault_log("fault log", CKD_ERR_DOM_POSIX, errno);
             continue;
         }
 
-        if ((fd = openat(dirfd(dir), entry->d_name, O_RDONLY)) == -1) {
-            ckd_fault_log("fault log", CKD_ERR_DOM_POSIX, errno);
+        if ((fd = openat(dirfd(dir), entry->d_name, O_RDONLY | O_NONBLOCK)) == -1) {
             continue;
         }
 
         if (ckd_dev_check(fd, &dev_ok) != CKD_OK) {
-            ckd_fault_log("fault log", CKD_ERR_DOM_POSIX, errno);
             goto out_cleanup;
         }
 
@@ -60,22 +55,16 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
 
         if (ioctl(fd, EVIOCGNAME(sizeof(entry.opt.evdev.name)),
                   entry.opt.evdev.name) < 0) {
-            ckd_fault_log("fault log", CKD_ERR_DOM_POSIX, errno);
             strcpy(entry.opt.evdev.name, "Undefined input device");
         }
 
         if (fstat(fd, &st) != 0) {
             entry.opt.evdev.rdev = -1;
-            ckd_fault_log("fault log", CKD_ERR_DOM_POSIX, errno);
         }
         entry.opt.evdev.rdev = st.st_rdev;
 
         if (ckd_fd_pool_add(fdp, entry, pfd, es) != CKD_OK) {
-            int dom = CKD_ERR_DOM_FDP;
-            int err = CKD_ERR_FDP_ADD;
-
-            ckd_err_push(es, CKD_ERR_INFO(dom, err));
-            ckd_fault_log("fault log", dom, err);
+            ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_ADD));
 
             close(fd);
             closedir(dir);
@@ -109,9 +98,7 @@ enum ckd_res ckd_dev_check(int fd, bool *ok)
             CKD_DEV_CHECK_BIT(KEY_A, keybit) ||
             CKD_DEV_CHECK_BIT(KEY_SPACE, keybit) ||
             CKD_DEV_CHECK_BIT(KEY_LEFTSHIFT, keybit) ||
-            CKD_DEV_CHECK_BIT(KEY_Z, keybit) ||
-            CKD_DEV_CHECK_BIT(BTN_LEFT, keybit) ||
-            CKD_DEV_CHECK_BIT(BTN_LEFT, keybit)) {
+            CKD_DEV_CHECK_BIT(KEY_Z, keybit)) {
             *ok = true;
             return CKD_OK;
         }
