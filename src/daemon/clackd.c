@@ -55,6 +55,8 @@ int main(void)
         goto out_cleanup;
     }
 
+    ckd_fd_pool_poll(&fdp, &es);
+
 out_cleanup: 
     ckd_fd_pool_free(&fdp);
     ckd_backtrace(&es);

@@ -1,4 +1,5 @@
 #include "ckd_err.h"
+#include "ckd_log.h"
 #include <sys/poll.h>
 #define _POSIX_C_SOURCE 200809L
 
@@ -67,6 +68,28 @@ enum ckd_res ckd_fd_pool_add(struct ckd_fd_pool *fdp,
     fdp->entries[fdp->len] = e;
     fdp->fds[fdp->len] = pfd;
     fdp->len += 1;
+
+    return CKD_OK;
+}
+
+enum ckd_res ckd_fd_pool_poll(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
+{
+    int ret;
+
+    while (1) {
+        ret = poll(fdp->fds, 0, 1000);
+
+        if (ret == -1)
+            ckd_fault_log("poll", CKD_ERR_DOM_POSIX, errno);
+        else if (ret != 0)
+            ckd_fault_log("timeout", CKD_ERR_DOM_POSIX, errno);
+
+        for (size_t i = 0; i < fdp->len; ++i) {
+            if (fdp->fds[i].revents & POLLIN) {
+                ckd_fault_log("poll in!", CKD_ERR_DOM_POSIX, errno);
+            }
+        }
+    }
 
     return CKD_OK;
 }
