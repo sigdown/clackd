@@ -97,7 +97,7 @@ enum ckd_res ckd_fd_pool_poll(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
             if (fdp->fds[i].revents & POLLIN) {
                 switch (fdp->entries[i].type) {
                 case CKD_FD_DEV:
-                    ssize_t n = read(fdp->fds[i].fd, &ie, sizeof(struct input_event));
+                    read(fdp->fds[i].fd, &ie, sizeof(struct input_event));
                     if (ie.type == EV_KEY && ie.value == 1) {
                         ckd_event_log(&ie, &fdp->entries[i]);
                     }

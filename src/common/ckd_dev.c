@@ -47,23 +47,23 @@ enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
             goto out_cleanup;
         }
 
-        struct ckd_fd_entry entry = {
+        struct ckd_fd_entry fde = {
             .type = CKD_FD_DEV,
         };
 
         struct pollfd pfd = {.fd = fd, .events = POLLIN};
 
-        if (ioctl(fd, EVIOCGNAME(sizeof(entry.opt.evdev.name)),
-                  entry.opt.evdev.name) < 0) {
-            strcpy(entry.opt.evdev.name, "Undefined input device");
+        if (ioctl(fd, EVIOCGNAME(sizeof(fde.opt.evdev.name)),
+                  fde.opt.evdev.name) < 0) {
+            strcpy(fde.opt.evdev.name, "Undefined input device");
         }
 
         if (fstat(fd, &st) != 0) {
-            entry.opt.evdev.rdev = -1;
+            fde.opt.evdev.rdev = -1;
         }
-        entry.opt.evdev.rdev = st.st_rdev;
+        fde.opt.evdev.rdev = st.st_rdev;
 
-        if (ckd_fd_pool_add(fdp, entry, pfd, es) != CKD_OK) {
+        if (ckd_fd_pool_add(fdp, fde, pfd, es) != CKD_OK) {
             ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_ADD));
 
             close(fd);

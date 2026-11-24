@@ -1,6 +1,13 @@
 #ifndef CKD_EVENT_H
 #define CKD_EVENT_H
 
+#include <sys/poll.h>
 
+#include "ckd_err.h"
+#include "ckd_fd_pool.h"
+
+enum ckd_res ckd_inotify_handle(struct pollfd *pfd, struct ckd_fd_entry *fde);
+
+enum ckd_res ckd_dev_handle(struct pollfd *pfd, struct ckd_fd_entry *fde);
 
 #endif
