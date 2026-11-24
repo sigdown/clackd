@@ -12,6 +12,8 @@ project(
 
 inc = include_directories('include')
 
+alsa_dep = dependency('alsa', required: true)
+
 common = static_library(
     'clackd_common',
     'src/common/ckd_dev.c',
@@ -28,4 +30,5 @@ daemon = executable(
     'src/daemon/clackd.c',
     include_directories: inc,
     link_with: common,
+    dependencies: alsa_dep
 )
