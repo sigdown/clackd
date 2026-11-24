@@ -10,6 +10,7 @@
 
 #include "ckd_dev.h"
 #include "ckd_err.h"
+#include "ckd_event.h"
 #include "ckd_fd_pool.h"
 
 int main(void)
@@ -39,7 +40,9 @@ int main(void)
         goto out_cleanup;
     }
 
-    struct ckd_fd_entry entry = {.type = CKD_FD_INOTIFY, .opt.inotify.wd = wd};
+    struct ckd_fd_entry entry = {.type = CKD_FD_INOTIFY,
+                                 .handle = ckd_inotify_handle,
+                                 .opt.inotify.wd = wd};
 
     struct pollfd pfd = {.fd = inot_fd, .events = POLLIN};
 
@@ -55,9 +58,15 @@ int main(void)
         goto out_cleanup;
     }
 
-    ckd_fd_pool_poll(&fdp, &es);
+    for (;;) {
+        if (ckd_fd_pool_poll(&fdp, &es) == CKD_ERR) {
+            ckd_err_push(&es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_POLL));
+            close(inot_fd);
+            goto out_cleanup;
+        }
+    }
 
-out_cleanup: 
+out_cleanup:
     ckd_fd_pool_free(&fdp);
     ckd_backtrace(&es);
     return EXIT_FAILURE;

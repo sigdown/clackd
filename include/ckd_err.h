@@ -29,6 +29,7 @@ enum ckd_err_fd_pool {
     CKD_ERR_NONE = 0,
     CKD_ERR_FDP_INIT = -1,
     CKD_ERR_FDP_ADD = -2,
+    CKD_ERR_FDP_POLL = -3,
 };
 
 struct ckd_err_info {

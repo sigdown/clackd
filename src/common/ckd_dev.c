@@ -1,4 +1,3 @@
-#include "ckd_event.h"
 #define _POSIX_C_SOURCE 200809L
 
 #include <linux/input.h>
@@ -16,6 +15,8 @@
 
 #include "ckd_dev.h"
 #include "ckd_fd_pool.h"
+#include "ckd_event.h"
+
 enum ckd_res ckd_dev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
 {
     DIR *dir = opendir("/dev/input/");
