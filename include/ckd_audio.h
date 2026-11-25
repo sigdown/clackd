@@ -3,12 +3,24 @@
 
 #include "ckd_err.h"
 
-/*
- * potentially very unsafe but i don't give a fuck
- */
-
 struct ckd_audio_backend {
-    enum ckd_res (*init)(const void *cfg, struct ckd_err_stack *es);
+    enum ckd_res (*init)(void *ctx, struct ckd_err_stack *es);
+    enum ckd_res (*write)(void *ctx, struct ckd_err_stack *es);
+    enum ckd_res (*close)(void *ctx, struct ckd_err_stack *es);
 };
+
+struct ckd_audio {
+    const struct ckd_audio_cfg *cfg;
+    void *ctx;
+};
+
+enum ckd_res ckd_audio_init(struct ckd_audio *a, struct ckd_err_stack *es);
+
+enum ckd_res ckd_audio_write(struct ckd_audio *a,
+                             struct ckd_err_stack *es,
+                             const void *buf,
+                             size_t frames);
+
+enum ckd_res ckd_audio_close(struct ckd_audio *a, struct ckd_err_stack *es);
 
 #endif
