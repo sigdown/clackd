@@ -12,7 +12,7 @@
 #include "ckd_err.h"
 #include "ckd_event.h"
 #include "ckd_fd_pool.h"
-#include "ckd_alsa.h"
+#include "ckd_audio.h"
 
 int main(void)
 {
