@@ -31,6 +31,7 @@ audio = static_library(
     'clackd_audio',
     'src/audio/ckd_alsa.c',
     include_directories: inc,
+    dependencies: alsa_dep
 )
 
 daemon = executable(

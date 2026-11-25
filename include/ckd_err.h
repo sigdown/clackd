@@ -23,6 +23,7 @@ enum ckd_err_dom {
     CKD_ERR_DOM_NONE = 0,
     CKD_ERR_DOM_POSIX = -1,
     CKD_ERR_DOM_FDP = -2,
+    CKD_ERR_DOM_AUDIO = -3,
 };
 
 enum ckd_err_fd_pool {
