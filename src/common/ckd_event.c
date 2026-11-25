@@ -1,4 +1,3 @@
-#include <asm-generic/errno-base.h>
 #include <fcntl.h>
 #include <linux/input.h>
 #include <errno.h>

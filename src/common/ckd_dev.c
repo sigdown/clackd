@@ -1,5 +1,3 @@
-#define _POSIX_C_SOURCE 200809L
-
 #include <linux/input.h>
 #include <sys/ioctl.h>
 #include <sys/poll.h>

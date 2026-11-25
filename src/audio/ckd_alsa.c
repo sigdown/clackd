@@ -4,21 +4,11 @@
 
 #include "ckd_err.h"
 
-enum ckd_res ckd_alsa_init(void)
+enum ckd_res ckd_alsa_init(struct ckd_alsa_config *ac)
 {
-    printf("ALSA lib version %d\n", SND_LIB_VERSION);
+    ac->rc = snd_pcm_open(&ac->handle, "default", SND_PCM_STREAM_PLAYBACK, 0);
 
-    printf("\nPCM stream types types:\n");
-
-    for (size_t i = 0; i < SND_PCM_STREAM_LAST; ++i) {
-        printf("%s\n", snd_pcm_stream_name((snd_pcm_stream_t)i));
+    if (ac->rc < 0) {
+        ckd_err_push(es, struct ckd_err_info info)
     }
-
-    printf("\nPCM access types:\n");
-
-    for (size_t i = 0; i < SND_PCM_ACCESS_LAST; ++i) {
-        printf("%s\n", snd_pcm_access_name((snd_pcm_access_t)i));
-    }
-    
-    return CKD_OK;
 }

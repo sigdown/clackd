@@ -3,12 +3,12 @@
 
 #include "ckd_err.h"
 
-struct ckd_audio_config;
+/*
+ * potentially very unsafe but i don't give a fuck
+ */
 
 struct ckd_audio_backend {
-    enum ckd_res (*init)(struct ckd_audio_config ac);
+    enum ckd_res (*init)(const void *cfg, struct ckd_err_stack *es);
 };
-
-enum ckd_res ckd_alsa_init(void);
 
 #endif
