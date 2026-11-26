@@ -9,26 +9,29 @@
 #define SAMPLE_RATE 44100
 #define CLICK_DURATION_MS 30
 #define CLICK_FRAMES (SAMPLE_RATE * CLICK_DURATION_MS / 1000)
-#define PI 3.14159
 
-snd_pcm_t *pcm = NULL;
-int16_t click_buf[CLICK_FRAMES];
+struct ckd_alsa_cfg {
+    unsigned int rate;
+    unsigned int channels;
+    unsigned int latency;
+    const char *name;
 
-struct ckd_alsa_config {
-    int rc;
-    int dir;
-    unsigned int bitrate;
     enum _snd_pcm_access access;
     enum _snd_pcm_format format;
-    snd_pcm_t *handle;
-    snd_pcm_hw_params_t *params;
-    snd_pcm_uframes_t frames;
 };
 
-enum ckd_res ckd_alsa_init(struct ckd_err_stack *es);
+struct ckd_alsa_ctx {
+    snd_pcm_t *pcm;
+    int16_t *buf;
+    unsigned int frames;
+};
 
-void ckd_alsa_click(void);
+enum ckd_res ckd_alsa_init(struct ckd_alsa_cfg *cfg,
+                           struct ckd_alsa_ctx *ctx,
+                           struct ckd_err_stack *es);
 
-void ckd_alsa_close(void);
+enum ckd_res ckd_alsa_click(struct ckd_alsa_ctx *ctx, struct ckd_err_stack *es);
+
+void ckd_alsa_close(struct ckd_alsa_ctx *ctx);
 
 #endif

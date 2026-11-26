@@ -3,14 +3,21 @@
 
 #include "ckd_err.h"
 
-struct ckd_audio_backend {
+// it's just stub now
+
+struct ckd_audio_config {
+    unsigned int bitrate;
+    unsigned int channels;
+};
+
+struct ckd_audio_interface {
     enum ckd_res (*init)(void *ctx, struct ckd_err_stack *es);
     enum ckd_res (*write)(void *ctx, struct ckd_err_stack *es);
     enum ckd_res (*close)(void *ctx, struct ckd_err_stack *es);
 };
 
 struct ckd_audio {
-    const struct ckd_audio_cfg *cfg;
+    const struct ckd_audio_interface *ai;
     void *ctx;
 };
 
