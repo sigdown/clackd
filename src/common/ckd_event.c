@@ -4,6 +4,7 @@
 #include <unistd.h>
 
 #include "ckd_event.h"
+#include "ckd_err.h"
 #include "ckd_fd_pool.h"
 #include "ckd_log.h"
 
@@ -16,7 +17,7 @@ enum ckd_res ckd_inotify_handle(struct pollfd *pfd, struct ckd_fd_entry *fde)
 
 // it's just stub now, don't worry
 
-enum ckd_res ckd_evdev_handle(struct pollfd *pfd, struct ckd_fd_entry *fde)
+enum ckd_res ckd_evdev_handle(struct pollfd *pfd, struct ckd_fd_entry *fde, struct ckd_err_stack *es)
 {
     struct input_event ie;
 
@@ -26,8 +27,10 @@ enum ckd_res ckd_evdev_handle(struct pollfd *pfd, struct ckd_fd_entry *fde)
         return CKD_ERR;
 
     if (n == sizeof(struct input_event)) {
-        if (ie.type == EV_KEY && ie.value == 1)
+        if (ie.type == EV_KEY && ie.value == 1) {
             ckd_event_log(&ie, fde);
+            fde->opt.evdev.on_click(fde->opt.evdev.ctx, es);   
+        }
     } else {
         return CKD_OK;
     }

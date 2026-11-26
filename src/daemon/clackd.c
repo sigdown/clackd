@@ -1,3 +1,4 @@
+#include <alsa/asoundlib.h>
 #include <stdlib.h>
 #include <sys/inotify.h>
 #include <linux/input.h>
@@ -8,11 +9,11 @@
 #include <unistd.h>
 #include <errno.h>
 
+#include "ckd_alsa.h"
 #include "ckd_dev.h"
 #include "ckd_err.h"
 #include "ckd_event.h"
 #include "ckd_fd_pool.h"
-#include "ckd_audio.h"
 
 int main(void)
 {
@@ -26,8 +27,19 @@ int main(void)
      */
 
     struct ckd_alsa_cfg cfg = {
-        
-    }
+        .rate = 44100,
+        .channels = 1,
+        .latency = 0,
+        .name = "default",
+        .access = SND_PCM_ACCESS_RW_INTERLEAVED,
+        .stream = SND_PCM_STREAM_PLAYBACK,
+        .format = SND_PCM_FORMAT_S16_LE
+    };
+
+    struct ckd_alsa_ctx ctx;
+
+    if (ckd_alsa_init(&cfg, &ctx, &es) != CKD_OK)
+        goto out_cleanup;
 
     if (ckd_fd_pool_init(&fdp, 8, &es) != CKD_OK) {
         ckd_err_push(&es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_INIT));
@@ -50,7 +62,7 @@ int main(void)
     }
 
     struct ckd_fd_entry entry = {.type = CKD_FD_INOTIFY,
-                                 .handle = ckd_inotify_handle,
+                                 .handle = ckd_evdev_handle,
                                  .opt.inotify.wd = wd};
 
     struct pollfd pfd = {.fd = inot_fd, .events = POLLIN};
@@ -61,7 +73,7 @@ int main(void)
         goto out_cleanup;
     }
 
-    if (ckd_evdev_scan(&fdp, &es) != CKD_OK) {
+    if (ckd_evdev_scan(&fdp, ckd_alsa_click, &ctx , &es) != CKD_OK) {
         ckd_err_push(&es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_INIT));
         close(inot_fd);
         goto out_cleanup;
@@ -77,6 +89,7 @@ int main(void)
 
 out_cleanup:
     ckd_fd_pool_free(&fdp);
+    ckd_alsa_close(&ctx);
     ckd_backtrace(&es);
     return EXIT_FAILURE;
 }

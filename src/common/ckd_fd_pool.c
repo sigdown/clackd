@@ -87,7 +87,7 @@ enum ckd_res ckd_fd_pool_poll(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
 
     for (size_t i = 0; i < fdp->len; ++i) {
         if (fdp->fds[i].revents & POLLIN) {
-            fdp->entries[i].handle(&fdp->fds[i], &fdp->entries[i]);
+            fdp->entries[i].handle(&fdp->fds[i], &fdp->entries[i], es);
         }
     }
     return CKD_OK;

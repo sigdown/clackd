@@ -7,7 +7,7 @@
 #include "ckd_err.h"
 
 #define SAMPLE_RATE 44100
-#define CLICK_DURATION_MS 30
+#define CLICK_DURATION_MS 50
 #define CLICK_FRAMES (SAMPLE_RATE * CLICK_DURATION_MS / 1000)
 
 struct ckd_alsa_cfg {
@@ -17,6 +17,7 @@ struct ckd_alsa_cfg {
     const char *name;
 
     enum _snd_pcm_access access;
+    enum _snd_pcm_stream stream;
     enum _snd_pcm_format format;
 };
 
@@ -30,7 +31,7 @@ enum ckd_res ckd_alsa_init(struct ckd_alsa_cfg *cfg,
                            struct ckd_alsa_ctx *ctx,
                            struct ckd_err_stack *es);
 
-enum ckd_res ckd_alsa_click(struct ckd_alsa_ctx *ctx, struct ckd_err_stack *es);
+enum ckd_res ckd_alsa_click(void *ctx, struct ckd_err_stack *es);
 
 void ckd_alsa_close(struct ckd_alsa_ctx *ctx);
 

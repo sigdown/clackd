@@ -8,6 +8,8 @@
 
 enum ckd_res ckd_inotify_handle(struct pollfd *pfd, struct ckd_fd_entry *fde);
 
-enum ckd_res ckd_evdev_handle(struct pollfd *pfd, struct ckd_fd_entry *fde);
+enum ckd_res ckd_evdev_handle(struct pollfd *pfd,
+                              struct ckd_fd_entry *fde,
+                              struct ckd_err_stack *es);
 
 #endif

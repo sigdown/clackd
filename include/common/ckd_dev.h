@@ -11,9 +11,13 @@
 
 #define CKD_DEV_NAME_LEN 256
 
-#define CKD_DEV_CHECK_BIT(bit, arr)((arr)[bit / 8] & (1 << ((bit) % 8)))
+#define CKD_DEV_CHECK_BIT(bit, arr) ((arr)[bit / 8] & (1 << ((bit) % 8)))
 
-enum ckd_res ckd_evdev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es);
+enum ckd_res ckd_evdev_scan(struct ckd_fd_pool *fdp,
+                            enum ckd_res (*on_click)(void *ctx,
+                                                     struct ckd_err_stack *es),
+                            void *ctx,
+                            struct ckd_err_stack *es);
 
 enum ckd_res ckd_evdev_check(int fd, bool *ok);
 

@@ -12,10 +12,15 @@
 #include <stdint.h>
 
 #include "ckd_dev.h"
+#include "ckd_err.h"
 #include "ckd_fd_pool.h"
 #include "ckd_event.h"
 
-enum ckd_res ckd_evdev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
+enum ckd_res ckd_evdev_scan(struct ckd_fd_pool *fdp,
+                            enum ckd_res (*on_click)(void *ctx,
+                                                     struct ckd_err_stack *es),
+                            void *ctx,
+                            struct ckd_err_stack *es)
 {
     DIR *dir = opendir("/dev/input/");
 
@@ -35,7 +40,8 @@ enum ckd_res ckd_evdev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
             continue;
         }
 
-        if ((fd = openat(dirfd(dir), entry->d_name, O_RDONLY | O_NONBLOCK)) == -1) {
+        if ((fd = openat(dirfd(dir), entry->d_name, O_RDONLY | O_NONBLOCK)) ==
+            -1) {
             continue;
         }
 
@@ -46,13 +52,13 @@ enum ckd_res ckd_evdev_scan(struct ckd_fd_pool *fdp, struct ckd_err_stack *es)
         if (!dev_ok) {
             goto out_cleanup;
         }
-        
+
         struct pollfd pfd = {.fd = fd, .events = POLLIN};
 
-        struct ckd_fd_entry fde = {
-            .type = CKD_FD_EVDEV,
-            .handle = ckd_evdev_handle
-        };
+        struct ckd_fd_entry fde = {.type = CKD_FD_EVDEV,
+                                   .handle = ckd_evdev_handle,
+                                   .opt.evdev.ctx = ctx,
+                                   .opt.evdev.on_click = on_click};
 
         if (ioctl(fd, EVIOCGNAME(sizeof(fde.opt.evdev.name)),
                   fde.opt.evdev.name) < 0) {
