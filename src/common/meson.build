@@ -8,10 +8,10 @@ common = static_library(
         'ckd_print.c',
         'ckd_fd_pool.c'
     ),
-    include_directories: inc
+    include_directories: inc_common
 )
 
 common_dep = declare_dependency(
     link_with: common,
-    include_directories: inc
+    include_directories: inc_common
 )

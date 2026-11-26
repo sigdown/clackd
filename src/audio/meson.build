@@ -5,7 +5,7 @@ audio = static_library(
     files(
         'ckd_alsa.c',
     ),
-    include_directories: inc,
+    include_directories: [inc_common, inc_audio],
     dependencies: [
         common_dep,
         alsa_dep
@@ -14,5 +14,5 @@ audio = static_library(
 
 audio_dep = declare_dependency(
     link_with: audio,
-    include_directories: inc
+    include_directories: [inc_common, inc_audio]
 )

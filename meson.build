@@ -12,7 +12,8 @@ project(
 
 add_project_arguments('-D_POSIX_C_SOURCE=200809L', language: 'c')
 
-inc = include_directories('include')
+inc_common = include_directories('include/common')
+inc_audio = include_directories('include/audio')
 
 subdir('src/common')
 subdir('src/audio')

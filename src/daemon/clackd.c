@@ -12,6 +12,7 @@
 #include "ckd_err.h"
 #include "ckd_event.h"
 #include "ckd_fd_pool.h"
+#include "ckd_audio.h"
 
 int main(void)
 {
@@ -24,7 +25,9 @@ int main(void)
      * Checking ALSA integration
      */
 
-    struct 
+    struct ckd_alsa_cfg cfg = {
+        
+    }
 
     if (ckd_fd_pool_init(&fdp, 8, &es) != CKD_OK) {
         ckd_err_push(&es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_INIT));
