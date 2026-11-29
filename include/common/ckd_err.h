@@ -6,12 +6,16 @@
 
 #define CKD_ERR_STACK_CAP 32
 
-#define CKD_ERR_INFO(_dom, _errnum)                                            \
-    ((struct ckd_err_info){.dom = (_dom),                                      \
-                           .errnum = (_errnum),                                \
-                           .file = __FILE__,                                   \
-                           .func = __func__,                                   \
-                           .line = __LINE__})
+#define CKD_ERR_SET(_errnum, _strerrnum_fn)                                    \
+    ((struct ckd_err_frame){                                                   \
+        .errnum = _errnum,                                                     \
+        .line = __LINE__,                                                      \
+        .file = __FILE__,                                                      \
+        .func = __FUNC__,                                                      \
+        .ckd_strerror_fn = _strerror_fn,                                       \
+    })
+
+typedef const char *ckd_strerror_fn(int errnum);
 
 enum ckd_res {
     CKD_OK = 0,
@@ -19,42 +23,25 @@ enum ckd_res {
     CKD_AGAIN = 1,
 };
 
-enum ckd_err_dom {
-    CKD_ERR_DOM_NONE = 0,
-    CKD_ERR_DOM_POSIX = -1,
-    CKD_ERR_DOM_FDP = -2,
-    CKD_ERR_DOM_AUDIO = -3,
-};
+enum ckd_err { CKD_ERR_NONE = 0 };
 
-enum ckd_err_fd_pool {
-    CKD_ERR_NONE = 0,
-    CKD_ERR_FDP_INIT = -1,
-    CKD_ERR_FDP_ADD = -2,
-    CKD_ERR_FDP_POLL = -3,
-};
-
-struct ckd_err_info {
-    enum ckd_err_dom dom;
+struct ckd_err_frame {
     int errnum;
+    int line;
     const char *file;
     const char *func;
-    int line;
+    ckd_strerror_fn *strerror;
 };
 
 struct ckd_err_stack {
-    struct ckd_err_info *info;
+    struct ckd_err_frame frames[CKD_ERR_STACK_CAP];
     size_t len;
     bool truncated;
 };
 
-void ckd_err_stack_init(struct ckd_err_stack *es);
+void ckd_err_stack_init(struct ckd_err_stack *stack);
 
-void ckd_err_push(struct ckd_err_stack *es, struct ckd_err_info info);
-
-const char *ckd_strdom(enum ckd_err_dom dom, int errnum);
-
-const char *ckd_strerr_fd_pool(int errnum);
-
-void ckd_backtrace(struct ckd_err_stack *es);
+void ckd_err_stack_push(struct ckd_err_stack *stack,
+                        struct ckd_err_frame frame);
 
 #endif
