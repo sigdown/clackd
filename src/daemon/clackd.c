@@ -19,37 +19,23 @@
 
 int main(void)
 {
-    struct ckd_err_stack err;
-    ckd_err_stack_init(&err);
+    struct ckd_err_stack stack;
+    ckd_err_stack_init(&stack);
 
     struct ckd_fd_pool pool;
 
-    /*
-     * Checking ALSA integration
-     */
+    struct ckd_alsa_cfg cfg = {.rate = 44100,
+                               .channels = 1,
+                               .latency = 0,
+                               .name = "default",
+                               .access = SND_PCM_ACCESS_RW_INTERLEAVED,
+                               .stream = SND_PCM_STREAM_PLAYBACK,
+                               .format = SND_PCM_FORMAT_S16_LE};
+    struct ckd_audio_ops ops = {.play = ckd_alsa_play, .close = ckd_alsa_close};
 
-    struct ckd_audio_ops ops = {
-        .play = ckd_alsa_click,
-        .close = ckd_alsa_close
-    };
+    struct ckd_audio_backend alsa_backend;
 
-    struct ckd_audio_backend audio_backend = {
-        .ops = &ops,
-    }
-
-    struct ckd_alsa_cfg cfg = {
-        .rate = 44100,
-        .channels = 1,
-        .latency = 0,
-        .name = "default",
-        .access = SND_PCM_ACCESS_RW_INTERLEAVED,
-        .stream = SND_PCM_STREAM_PLAYBACK,
-        .format = SND_PCM_FORMAT_S16_LE
-    };
-
-    struct ckd_alsa_ctx ctx;
-
-    if (ckd_alsa_init(&cfg, &ctx, &err) != CKD_OK)
+    if (ckd_alsa_init(&alsa_backend, &cfg, &ops) != CKD_OK)
         goto out_cleanup;
 
     if (ckd_fd_pool_init(&pool, 8, &err) != CKD_OK) {

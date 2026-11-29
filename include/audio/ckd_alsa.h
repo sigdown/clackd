@@ -6,6 +6,7 @@
 
 #include "ckd_err.h"
 #include "ckd_ctx.h"
+#include "ckd_audio.h"
 
 #define SAMPLE_RATE 44100
 #define CLICK_DURATION_MS 50
@@ -29,9 +30,9 @@ struct ckd_alsa_ctx {
 };
 
 enum ckd_res ckd_alsa_init(struct ckd_audio_backend *backend,
-                           const struct ckd_alsa_cfg *alsa_cfg);
+                           const struct ckd_alsa_cfg *alsa_cfg, const struct ckd_audio_ops *ops);
 
-enum ckd_res ckd_alsa_click(const struct ckd_audio_backend *backend);
+enum ckd_res ckd_alsa_play(const struct ckd_audio_backend *backend);
 
 void ckd_alsa_close(struct ckd_audio_backend *backend);
 

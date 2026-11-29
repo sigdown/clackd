@@ -4,7 +4,7 @@
 #include "ckd_err.h"
 #include "ckd_ctx.h"
 
-typedef enum ckd_res ckd_audio_play_fn(struct ckd_audio_backend *backend);
+typedef enum ckd_res ckd_audio_play_fn(const struct ckd_audio_backend *backend);
 
 typedef void ckd_audio_close_fn(struct ckd_audio_backend *backend);
 
@@ -14,7 +14,7 @@ struct ckd_audio_ops {
 };
 
 struct ckd_audio_backend {
-    struct ckd_audio_ops *ops;
+    const struct ckd_audio_ops *ops;
     void *audio_ctx;
 };
 
