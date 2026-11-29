@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#define CKD_ERR_STACK_CAP 16
+#define CKD_ERR_STACK_CAP 32
 
 #define CKD_ERR_INFO(_dom, _errnum)                                            \
     ((struct ckd_err_info){.dom = (_dom),                                      \
@@ -42,7 +42,7 @@ struct ckd_err_info {
 };
 
 struct ckd_err_stack {
-    struct ckd_err_info items[CKD_ERR_STACK_CAP];
+    struct ckd_err_info *info;
     size_t len;
     bool truncated;
 };

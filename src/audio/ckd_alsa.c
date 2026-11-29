@@ -5,12 +5,11 @@
 #include "ckd_audio.h"
 #include "ckd_err.h"
 
-enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx,
+enum ckd_res ckd_alsa_init(struct ckd_audio_backend *backend,
                            const struct ckd_alsa_cfg *alsa_cfg)
 {
     int16_t *tmp = (int16_t *)malloc(CLICK_FRAMES * sizeof(int16_t));
-    struct ckd_alsa_ctx *alsa_ctx =
-        (struct ckd_alsa_ctx *)ctx->backend->audio_ctx;
+    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)backend->audio_ctx;
     
     // it's stub now but...
 
@@ -39,9 +38,9 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx,
     return CKD_OK;
 }
 
-enum ckd_res ckd_alsa_click(const struct ckd_ctx *ctx)
+enum ckd_res ckd_alsa_click(const struct ckd_audio_backend *backend)
 {
-    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx*)ctx->backend->audio_ctx;
+    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx*)backend->audio_ctx;
 
     snd_pcm_sframes_t written;
     snd_pcm_uframes_t offset = 0;
@@ -64,10 +63,10 @@ enum ckd_res ckd_alsa_click(const struct ckd_ctx *ctx)
     }
 }
 
-void ckd_alsa_close(struct ckd_ctx *ctx)
+void ckd_alsa_close(struct ckd_audio_backend *backend)
 {
     struct ckd_alsa_ctx *alsa_ctx =
-        (struct ckd_alsa_ctx *)ctx->backend->audio_ctx;
+        (struct ckd_alsa_ctx *)backend->audio_ctx;
     
     if (alsa_ctx->pcm != NULL) {
         snd_pcm_drain(alsa_ctx->pcm);
