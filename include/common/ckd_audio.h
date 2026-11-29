@@ -2,32 +2,20 @@
 #define CKD_AUDIO_H
 
 #include "ckd_err.h"
+#include "ckd_ctx.h"
 
-// it's just stub now
+typedef enum ckd_res ckd_audio_play_fn(const struct ckd_ctx *ctx);
 
-struct ckd_audio_config {
-    unsigned int bitrate;
-    unsigned int channels;
+typedef void ckd_audio_close_fn(struct ckd_ctx *ctx);
+
+struct ckd_audio_ops {
+    ckd_audio_play_fn *play; 
+    ckd_audio_close_fn *close;
 };
 
-struct ckd_audio_interface {
-    enum ckd_res (*init)(void *ctx, struct ckd_err_stack *es);
-    enum ckd_res (*write)(void *ctx, struct ckd_err_stack *es);
-    enum ckd_res (*close)(void *ctx, struct ckd_err_stack *es);
+struct ckd_audio_backend {
+    struct ckd_audio_ops *ops;
+    void *audio_ctx;
 };
-
-struct ckd_audio {
-    const struct ckd_audio_interface *ai;
-    void *ctx;
-};
-
-enum ckd_res ckd_audio_init(struct ckd_audio *a, struct ckd_err_stack *es);
-
-enum ckd_res ckd_audio_write(struct ckd_audio *a,
-                             struct ckd_err_stack *es,
-                             const void *buf,
-                             size_t frames);
-
-enum ckd_res ckd_audio_close(struct ckd_audio *a, struct ckd_err_stack *es);
 
 #endif

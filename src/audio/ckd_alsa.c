@@ -2,48 +2,46 @@
 #include <stdlib.h>
 
 #include "ckd_alsa.h"
+#include "ckd_audio.h"
 #include "ckd_err.h"
 
-enum ckd_res ckd_alsa_init(struct ckd_alsa_cfg *cfg,
-                           struct ckd_alsa_ctx *ctx,
-                           struct ckd_err_stack *es)
+enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx,
+                           const struct ckd_alsa_cfg *alsa_cfg)
 {
     int16_t *tmp = (int16_t *)malloc(CLICK_FRAMES * sizeof(int16_t));
-
+    struct ckd_alsa_ctx *alsa_ctx =
+        (struct ckd_alsa_ctx *)ctx->backend->audio_ctx;
+    
     // it's stub now but...
 
-    ctx->buf = tmp;
-    ctx->frames = CLICK_FRAMES;
+    alsa_ctx->buf = tmp;
+    alsa_ctx->frames = CLICK_FRAMES;
 
     int rc;
 
-    rc = snd_pcm_open(&ctx->pcm, cfg->name, cfg->stream, 0);
+    rc = snd_pcm_open(&alsa_ctx->pcm, alsa_cfg->name, alsa_cfg->stream, 0);
 
     if (rc < 0) {
         return CKD_ERR;
     }
 
-    rc = snd_pcm_set_params(ctx->pcm, cfg->format, cfg->access, 1, cfg->rate, 1,
-                            cfg->latency);
+    rc = snd_pcm_set_params(alsa_ctx->pcm, alsa_cfg->format, alsa_cfg->access,
+                            1, alsa_cfg->rate, 1, alsa_cfg->latency);
 
     if (rc < 0) {
-        snd_pcm_close(ctx->pcm);
+        snd_pcm_close(alsa_ctx->pcm);
         return CKD_ERR;
     }
 
     for (size_t i = 0; i < CLICK_FRAMES; ++i)
-        ctx->buf[i] = i;
+        alsa_ctx->buf[i] = i;
 
     return CKD_OK;
 }
 
-enum ckd_res ckd_alsa_click(void *ctx, struct ckd_err_stack *es)
+enum ckd_res ckd_alsa_click(const struct ckd_ctx *ctx)
 {
-    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)ctx;
-    if (alsa_ctx->pcm == NULL) {
-        ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, errno));
-        return CKD_ERR;
-    }
+    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx*)ctx->backend->audio_ctx;
 
     snd_pcm_sframes_t written;
     snd_pcm_uframes_t offset = 0;
@@ -66,15 +64,18 @@ enum ckd_res ckd_alsa_click(void *ctx, struct ckd_err_stack *es)
     }
 }
 
-void ckd_alsa_close(struct ckd_alsa_ctx *ctx)
+void ckd_alsa_close(struct ckd_ctx *ctx)
 {
-    if (ctx->pcm != NULL) {
-        snd_pcm_drain(ctx->pcm);
-        snd_pcm_close(ctx->pcm);
-        ctx->pcm = NULL;
+    struct ckd_alsa_ctx *alsa_ctx =
+        (struct ckd_alsa_ctx *)ctx->backend->audio_ctx;
+    
+    if (alsa_ctx->pcm != NULL) {
+        snd_pcm_drain(alsa_ctx->pcm);
+        snd_pcm_close(alsa_ctx->pcm);
+        alsa_ctx->pcm = NULL;
     }
 
-    free(ctx->buf);
-    ctx->buf = NULL;
-    ctx->frames = 0;
+    free(alsa_ctx->buf);
+    alsa_ctx->buf = NULL;
+    alsa_ctx->frames = 0;
 }

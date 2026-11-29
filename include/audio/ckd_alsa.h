@@ -1,10 +1,11 @@
 #ifndef CKD_ALSA_H
 #define CKD_ALSA_H
 
-#include <alsa/asoundlib.h>
 #include <stdint.h>
+#include <alsa/asoundlib.h>
 
 #include "ckd_err.h"
+#include "ckd_ctx.h"
 
 #define SAMPLE_RATE 44100
 #define CLICK_DURATION_MS 50
@@ -27,12 +28,11 @@ struct ckd_alsa_ctx {
     unsigned int frames;
 };
 
-enum ckd_res ckd_alsa_init(struct ckd_alsa_cfg *cfg,
-                           struct ckd_alsa_ctx *ctx,
-                           struct ckd_err_stack *es);
+enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx,
+                           const struct ckd_alsa_cfg *alsa_cfg);
 
-enum ckd_res ckd_alsa_click(void *ctx, struct ckd_err_stack *es);
+enum ckd_res ckd_alsa_click(const struct ckd_ctx *ctx);
 
-void ckd_alsa_close(struct ckd_alsa_ctx *ctx);
+void ckd_alsa_close(struct ckd_ctx *ctx);
 
 #endif
