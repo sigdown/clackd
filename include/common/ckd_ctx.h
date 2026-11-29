@@ -2,7 +2,6 @@
 #define CKD_CTX_H
 
 #include "ckd_err.h"
-#include "ckd_fd_pool.h"
 
 struct ckd_ctx {
     struct ckd_fd_pool *pool;

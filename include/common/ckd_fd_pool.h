@@ -7,25 +7,29 @@
 #include <stddef.h>
 
 #include "ckd_err.h"
+#include "ckd_ctx.h"
+
+#define CKD_EVDEV_NAME_CAP 64
 
 enum ckd_fd_type {
     CKD_FD_EVDEV,
     CKD_FD_INOTIFY,
 };
 
+struct ckd_fd_entry;
+
+typedef enum ckd_res ckd_handle_fn(struct pollfd *pollfd,
+                                   struct ckd_fd_entry *entry,
+                                   struct ckd_err_stack *stack);
+
 struct ckd_fd_entry {
     enum ckd_fd_type type;
-    enum ckd_res (*handle)(struct pollfd *pfd,
-                           struct ckd_fd_entry *fde,
-                           struct ckd_err_stack *st);
+    ckd_handle_fn *handle;
 
     union {
         struct {
-            char name[128];
+            char name[CKD_EVDEV_NAME_CAP];
             dev_t rdev;
-
-            enum ckd_res (*on_click)(void *ctx, struct ckd_err_stack *es);
-            void *ctx;
         } evdev;
 
         struct {
@@ -41,17 +45,12 @@ struct ckd_fd_pool {
     size_t len;
 };
 
-enum ckd_res
-ckd_fd_pool_init(struct ckd_fd_pool *fdp, size_t cap, struct ckd_err_stack *es);
+enum ckd_res ckd_fd_pool_init(struct ckd_fd_pool *pool, size_t cap);
 
-enum ckd_res ckd_fd_pool_add(struct ckd_fd_pool *fdp,
-                             struct ckd_fd_entry fde,
-                             struct pollfd pfd,
-                             struct ckd_err_stack *es);
+enum ckd_res ckd_fd_pool_add(struct ckd_ctx *ctx, struct pollfd pollfd);
 
-enum ckd_res ckd_fd_pool_poll(struct ckd_fd_pool *fdp,
-                              struct ckd_err_stack *es);
+enum ckd_res ckd_fd_pool_poll(struct ckd_ctx *ctx);
 
-void ckd_fd_pool_free(struct ckd_fd_pool *fdp);
+void ckd_fd_pool_free(struct ckd_ctx *ctx);
 
 #endif
