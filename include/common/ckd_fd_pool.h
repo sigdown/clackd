@@ -45,9 +45,11 @@ struct ckd_fd_pool {
     size_t len;
 };
 
-enum ckd_res ckd_fd_pool_init(struct ckd_fd_pool *pool, size_t cap);
+enum ckd_res ckd_fd_pool_init(struct ckd_ctx *ctx, size_t cap);
 
-enum ckd_res ckd_fd_pool_add(struct ckd_ctx *ctx, struct pollfd pollfd);
+enum ckd_res ckd_fd_pool_add(struct ckd_ctx *ctx,
+                             struct ckd_fd_entry entry,
+                             struct pollfd pollfd);
 
 enum ckd_res ckd_fd_pool_poll(struct ckd_ctx *ctx);
 

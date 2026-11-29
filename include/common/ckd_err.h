@@ -6,16 +6,16 @@
 
 #define CKD_ERR_STACK_CAP 32
 
-#define CKD_ERR_SET(_errnum, _strerrnum_fn)                                    \
+#define CKD_ERR_SET(_errnum, _strerror_fn)                                     \
     ((struct ckd_err_frame){                                                   \
-        .errnum = _errnum,                                                     \
+        .errnum = (_errnum),                                                   \
         .line = __LINE__,                                                      \
         .file = __FILE__,                                                      \
-        .func = __FUNC__,                                                      \
-        .ckd_strerror_fn = _strerror_fn,                                       \
+        .func = __func__,                                                      \
+        .strerror = (_strerror_fn),                                            \
     })
 
-typedef const char *ckd_strerror_fn(int errnum);
+typedef char *ckd_strerror_fn(int errnum);
 
 enum ckd_res {
     CKD_OK = 0,
