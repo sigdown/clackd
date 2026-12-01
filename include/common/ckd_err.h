@@ -15,7 +15,7 @@
         .strerror = (_strerror_fn),                                            \
     })
 
-typedef char *ckd_strerror_fn(int errnum);
+typedef const char *ckd_strerror_fn(int errnum);
 
 enum ckd_res {
     CKD_OK = 0,
@@ -23,7 +23,7 @@ enum ckd_res {
     CKD_AGAIN = 1,
 };
 
-enum ckd_err { CKD_ERR_NONE = 0 };
+enum ckd_err { CKD_ERR_NONE = 0, CKD_ERR_POOL_ADD };
 
 struct ckd_err_frame {
     int errnum;
@@ -43,5 +43,9 @@ void ckd_err_stack_init(struct ckd_err_stack *stack);
 
 void ckd_err_stack_push(struct ckd_err_stack *stack,
                         struct ckd_err_frame frame);
+
+const char *ckd_strerror(int errnum);
+
+const char *ckd_std_strerror_wrap(int errnum);
 
 #endif

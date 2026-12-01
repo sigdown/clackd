@@ -31,6 +31,7 @@ int main(void)
                                .access = SND_PCM_ACCESS_RW_INTERLEAVED,
                                .stream = SND_PCM_STREAM_PLAYBACK,
                                .format = SND_PCM_FORMAT_S16_LE};
+    
     struct ckd_audio_ops ops = {.play = ckd_alsa_play, .close = ckd_alsa_close};
 
     struct ckd_audio_backend alsa_backend;

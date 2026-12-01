@@ -21,7 +21,7 @@ enum ckd_res ckd_evdev_scan(struct ckd_ctx *ctx)
     DIR *dir = opendir("/dev/input/");
 
     if (!dir) {
-        ckd_err_stack_push(ctx->stack, CKD_ERR_SET(errno, strerror));
+        ckd_err_stack_push(ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
 
@@ -66,8 +66,8 @@ enum ckd_res ckd_evdev_scan(struct ckd_ctx *ctx)
         }
         entry.opt.evdev.rdev = st.st_rdev;
 
-        if (ckd_fd_pool_add(fdp, entry, pollfd, es) != CKD_OK) {
-            ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_ADD));
+        if (ckd_fd_pool_add(ctx, entry, pollfd) != CKD_OK) {
+            ckd_err_stack_push(ctx->stack, CKD_ERR_SET(CKD_ERR_POOL_ADD, ckd_strerror));
 
             close(fd);
             closedir(dir);

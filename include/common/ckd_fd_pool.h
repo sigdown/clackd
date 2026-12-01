@@ -19,7 +19,7 @@ enum ckd_fd_type {
 struct ckd_fd_entry;
 
 typedef enum ckd_res ckd_handle_fn(struct pollfd *pollfd,
-                                   struct ckd_audio_backend *backend,
+                                   const struct ckd_audio_backend *backend,
                                    struct ckd_err_stack *stack);
 
 struct ckd_fd_entry {

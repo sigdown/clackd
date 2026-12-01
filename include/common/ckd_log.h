@@ -3,7 +3,6 @@
 
 #include <linux/input.h>
 
-#include "ckd_err.h"
 #include "ckd_fd_pool.h"
 
 #define CKD_TIME_BUF_SIZE 32

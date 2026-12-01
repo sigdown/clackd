@@ -7,7 +7,7 @@
 #include "ckd_err.h"
 
 enum ckd_res ckd_evdev_handle(struct pollfd *pollfd,
-                              struct ckd_audio_backend *backend,
-                              struct ckd_err_stack *stacl);
+                              const struct ckd_audio_backend *backend,
+                              struct ckd_err_stack *stack);
 
 #endif

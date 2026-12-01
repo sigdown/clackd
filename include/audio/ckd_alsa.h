@@ -31,9 +31,10 @@ struct ckd_alsa_ctx {
 
 enum ckd_res ckd_alsa_init(struct ckd_audio_backend *backend,
                            const struct ckd_alsa_cfg *alsa_cfg,
-                           const struct ckd_audio_ops *ops);
+                           const struct ckd_audio_ops *ops,
+                           struct ckd_err_stack *stack);
 
-enum ckd_res ckd_alsa_play(const struct ckd_audio_backend *backend);
+enum ckd_res ckd_alsa_play(const struct ckd_audio_backend *backend, struct ckd_err_stack *stack);
 
 void ckd_alsa_close(struct ckd_audio_backend *backend);
 
