@@ -16,16 +16,12 @@
 #include "ckd_fd_pool.h"
 #include "ckd_event.h"
 
-enum ckd_res ckd_evdev_scan(struct ckd_fd_pool *fdp,
-                            enum ckd_res (*on_click)(void *ctx,
-                                                     struct ckd_err_stack *es),
-                            void *ctx,
-                            struct ckd_err_stack *es)
+enum ckd_res ckd_evdev_scan(struct ckd_ctx *ctx)
 {
     DIR *dir = opendir("/dev/input/");
 
     if (!dir) {
-        ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_POSIX, errno));
+        ckd_err_stack_push(ctx->stack, CKD_ERR_SET(errno, strerror));
         return CKD_ERR;
     }
 
@@ -53,24 +49,24 @@ enum ckd_res ckd_evdev_scan(struct ckd_fd_pool *fdp,
             goto out_cleanup;
         }
 
-        struct pollfd pfd = {.fd = fd, .events = POLLIN};
+        struct pollfd pollfd = {.fd = fd, .events = POLLIN};
 
-        struct ckd_fd_entry fde = {.type = CKD_FD_EVDEV,
-                                   .handle = ckd_evdev_handle,
-                                   .opt.evdev.ctx = ctx,
-                                   .opt.evdev.on_click = on_click};
+        struct ckd_fd_entry entry = {
+            .type = CKD_FD_EVDEV,
+            .handle = ckd_evdev_handle
+                };
 
-        if (ioctl(fd, EVIOCGNAME(sizeof(fde.opt.evdev.name)),
-                  fde.opt.evdev.name) < 0) {
-            strcpy(fde.opt.evdev.name, "Undefined input device");
+        if (ioctl(fd, EVIOCGNAME(sizeof(entry.opt.evdev.name)),
+                  entry.opt.evdev.name) < 0) {
+            strcpy(entry.opt.evdev.name, "Undefined input device");
         }
 
         if (fstat(fd, &st) != 0) {
-            fde.opt.evdev.rdev = -1;
+            entry.opt.evdev.rdev = -1;
         }
-        fde.opt.evdev.rdev = st.st_rdev;
+        entry.opt.evdev.rdev = st.st_rdev;
 
-        if (ckd_fd_pool_add(fdp, fde, pfd, es) != CKD_OK) {
+        if (ckd_fd_pool_add(fdp, entry, pollfd, es) != CKD_OK) {
             ckd_err_push(es, CKD_ERR_INFO(CKD_ERR_DOM_FDP, CKD_ERR_FDP_ADD));
 
             close(fd);

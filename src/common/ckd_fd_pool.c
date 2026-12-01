@@ -13,7 +13,6 @@
 
 enum ckd_res ckd_fd_pool_init(struct ckd_ctx *ctx, size_t cap)
 {
-    int code = 0;
 
     struct ckd_fd_entry *tmp_entry = malloc(sizeof(struct ckd_fd_entry) * cap);
 

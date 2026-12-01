@@ -3,13 +3,11 @@
 
 #include <sys/poll.h>
 
+#include "ckd_audio.h"
 #include "ckd_err.h"
-#include "ckd_fd_pool.h"
 
-enum ckd_res ckd_inotify_handle(struct pollfd *pfd, struct ckd_fd_entry *fde);
-
-enum ckd_res ckd_evdev_handle(struct pollfd *pfd,
-                              struct ckd_fd_entry *fde,
-                              struct ckd_err_stack *es);
+enum ckd_res ckd_evdev_handle(struct pollfd *pollfd,
+                              struct ckd_audio_backend *backend,
+                              struct ckd_err_stack *stacl);
 
 #endif

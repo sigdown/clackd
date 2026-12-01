@@ -9,7 +9,7 @@
 
 #include "ckd_ctx.h"
 
-#define CKD_DEV_NAME_LEN 256
+#define CKD_DEV_NAME_LEN 128
 
 #define CKD_DEV_CHECK_BIT(bit, arr) ((arr)[bit / 8] & (1 << ((bit) % 8)))
 
