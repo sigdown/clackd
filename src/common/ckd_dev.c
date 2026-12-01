@@ -67,7 +67,7 @@ enum ckd_res ckd_evdev_scan(struct ckd_ctx *ctx)
         entry.opt.evdev.rdev = st.st_rdev;
 
         if (ckd_fd_pool_add(ctx, entry, pollfd) != CKD_OK) {
-            ckd_err_stack_push(ctx->stack, CKD_ERR_SET(CKD_ERR_POOL_ADD, ckd_strerror));
+            ckd_err_stack_push(ctx->stack, CKD_ERR_SET(CKD_EADD_FD_POOL, ckd_strerror));
 
             close(fd);
             closedir(dir);

@@ -7,7 +7,7 @@
 typedef enum ckd_res ckd_audio_play_fn(const struct ckd_audio_backend *backend,
                                        struct ckd_err_stack *stack);
 
-typedef void ckd_audio_close_fn(struct ckd_audio_backend *backend);
+typedef void ckd_audio_close_fn(struct ckd_ctx *ctx);
 
 struct ckd_audio_ops {
     ckd_audio_play_fn *play;
@@ -15,7 +15,7 @@ struct ckd_audio_ops {
 };
 
 struct ckd_audio_backend {
-    const struct ckd_audio_ops *ops;
+    struct ckd_audio_ops *ops;
     void *audio_ctx;
 };
 

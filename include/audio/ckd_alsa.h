@@ -29,13 +29,11 @@ struct ckd_alsa_ctx {
     unsigned int frames;
 };
 
-enum ckd_res ckd_alsa_init(struct ckd_audio_backend *backend,
-                           const struct ckd_alsa_cfg *alsa_cfg,
-                           const struct ckd_audio_ops *ops,
+enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx);
+
+enum ckd_res ckd_alsa_play(const struct ckd_audio_backend *backend,
                            struct ckd_err_stack *stack);
 
-enum ckd_res ckd_alsa_play(const struct ckd_audio_backend *backend, struct ckd_err_stack *stack);
-
-void ckd_alsa_close(struct ckd_audio_backend *backend);
+void ckd_alsa_close(struct ckd_ctx *ctx);
 
 #endif

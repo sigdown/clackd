@@ -6,7 +6,7 @@
 struct ckd_ctx {
     struct ckd_fd_pool *pool;
     struct ckd_err_stack *stack;
-    const struct ckd_audio_backend *backend;
+    struct ckd_audio_backend *backend;
 };
 
 #endif

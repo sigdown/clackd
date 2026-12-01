@@ -7,8 +7,8 @@
 
 #define CKD_TIME_BUF_SIZE 32
 
-void ckd_event_log(const struct input_event *ie, const struct ckd_fd_entry *fde);
+void ckd_event_log(const struct input_event *event, const struct ckd_fd_entry *entry);
 
-void ckd_fault_log(const char *msg, enum ckd_err_dom dom, int errnum);
+void ckd_fault_log(const char *msg, int errnum);
 
 #endif

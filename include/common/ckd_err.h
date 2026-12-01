@@ -23,7 +23,13 @@ enum ckd_res {
     CKD_AGAIN = 1,
 };
 
-enum ckd_err { CKD_ERR_NONE = 0, CKD_ERR_POOL_ADD };
+enum ckd_err {
+    CKD_ERR_NONE = 0,
+    CKD_EINIT_FD_POOL,
+    CKD_EADD_FD_POOL,
+    CKD_EINIT_AUDIO_BACKEND,
+    CKD_ESCAN_EVDEV,
+};
 
 struct ckd_err_frame {
     int errnum;

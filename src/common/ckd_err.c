@@ -25,7 +25,7 @@ void ckd_err_stack_push(struct ckd_err_stack *stack, struct ckd_err_frame frame)
 const char *ckd_strerror(int errnum)
 {
     switch (errnum) {
-    case CKD_ERR_POOL_ADD:
+    case CKD_EADD_FD_POOL:
         return "Failed to add new entry to fd pool";
     default:
         return "Unknown error";
