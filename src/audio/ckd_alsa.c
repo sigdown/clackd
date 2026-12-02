@@ -10,7 +10,7 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx)
 {
     struct ckd_alsa_cfg alsa_cfg = {.rate = 44100,
                                     .channels = 1,
-                                    .latency = 5000,
+                                    .latency = 30000,
                                     .name = "default",
                                     .access = SND_PCM_ACCESS_RW_INTERLEAVED,
                                     .stream = SND_PCM_STREAM_PLAYBACK,

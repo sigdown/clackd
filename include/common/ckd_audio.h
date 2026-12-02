@@ -2,12 +2,13 @@
 #define CKD_AUDIO_H
 
 #include "ckd_err.h"
-#include "ckd_ctx.h"
+
+struct ckd_audio_backend;
 
 typedef enum ckd_res ckd_audio_play_fn(const struct ckd_audio_backend *backend,
                                        struct ckd_err_stack *stack);
 
-typedef void ckd_audio_close_fn(struct ckd_ctx *ctx);
+typedef void ckd_audio_close_fn(struct ckd_audio_backend *backend);
 
 struct ckd_audio_ops {
     ckd_audio_play_fn *play;
