@@ -16,22 +16,21 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx)
                                     .stream = SND_PCM_STREAM_PLAYBACK,
                                     .format = SND_PCM_FORMAT_S16_LE};
     
-    int16_t *tmp = (int16_t *)malloc(CLICK_FRAMES * sizeof(int16_t));
+    struct ckd_audio_backend *backend = ctx->backend;
 
-    if (!tmp) {
+    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)backend->audio_ctx;
+    
+    alsa_ctx->buf = malloc(CLICK_FRAMES * sizeof(int16_t));
+
+    if (!alsa_ctx->buf) {
         ckd_err_stack_push(ctx->stack,
                            CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
-
-    struct ckd_audio_backend *backend = ctx->backend;
-
-    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)backend->audio_ctx;
-
+    
     backend->ops->play = ckd_alsa_play;
     backend->ops->close = ckd_alsa_close;
-
-    alsa_ctx->buf = tmp;
+    
     alsa_ctx->frames = CLICK_FRAMES;
 
     int rc;

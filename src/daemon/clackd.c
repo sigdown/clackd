@@ -21,9 +21,16 @@ int main(void)
 
     struct ckd_fd_pool pool;
 
-    struct ckd_audio_backend backend;
-
-    struct ckd_ctx ctx = {.stack = &stack, .pool = &pool, .backend = &backend};
+    struct ckd_audio_backend alsa_backend;
+    
+    struct ckd_audio_ops ops;
+    
+    struct ckd_alsa_ctx alsa_ctx;
+    
+    alsa_backend.ops = &ops;
+    alsa_backend.audio_ctx = (void *)&alsa_ctx;
+    
+    struct ckd_ctx ctx = {.stack = &stack, .pool = &pool, .backend = &alsa_backend};
 
     ckd_err_stack_init(ctx.stack);
 
