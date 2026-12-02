@@ -24,7 +24,7 @@ enum ckd_res ckd_evdev_handle(struct pollfd *pollfd,
 
     if ((size_t)n == ie_size) {
         if (ie.type == EV_KEY && ie.value == 1) {
-            backend->ops->play(backend->audio_ctx, stack);
+            backend->ops->play(backend, stack);
         }
     } else {
         return CKD_OK;
