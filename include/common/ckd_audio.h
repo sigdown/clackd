@@ -16,7 +16,7 @@ struct ckd_audio_ops {
 };
 
 struct ckd_audio_backend {
-    struct ckd_audio_ops *ops;
+    struct ckd_audio_ops ops;
     void *audio_ctx;
 };
 

@@ -17,14 +17,14 @@ enum ckd_res ckd_fd_pool_init(struct ckd_ctx *ctx, size_t cap)
     struct ckd_fd_entry *tmp_entry = malloc(sizeof(struct ckd_fd_entry) * cap);
 
     if (!tmp_entry) {
-        ckd_err_stack_push(ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+        ckd_err_stack_push(&ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
 
     struct pollfd *tmp_pfd = malloc(sizeof(struct pollfd) * cap);
 
     if (!tmp_pfd) {
-        ckd_err_stack_push(ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+        ckd_err_stack_push(&ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
 
@@ -47,7 +47,7 @@ enum ckd_res ckd_fd_pool_add(struct ckd_ctx *ctx,
             realloc(pool->entries, sizeof(struct ckd_fd_entry) * new_cap);
 
         if (!tmp_entry) {
-            ckd_err_stack_push(ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+            ckd_err_stack_push(&ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
             return CKD_ERR;
         }
 
@@ -57,7 +57,7 @@ enum ckd_res ckd_fd_pool_add(struct ckd_ctx *ctx,
             realloc(pool->fds, sizeof(struct pollfd) * new_cap);
 
         if (!tmp_pfd) {
-            ckd_err_stack_push(ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+            ckd_err_stack_push(&ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
             return CKD_ERR;
         }
 
@@ -82,14 +82,14 @@ enum ckd_res ckd_fd_pool_poll(struct ckd_ctx *ctx)
 
     if (ret < 0) {
         if (errno != EINTR) {
-            ckd_err_stack_push(ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+            ckd_err_stack_push(&ctx->stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
             return CKD_ERR;
         }
     }
 
     for (size_t i = 0; i < pool->len; ++i) {
         if (pool->fds[i].revents & POLLIN) {
-            pool->entries[i].handle(&pool->fds[i], ctx->backend, ctx->stack);
+            pool->entries[i].handle(&pool->fds[i], &ctx->backend, &ctx->stack);
         }
     }
     return CKD_OK;

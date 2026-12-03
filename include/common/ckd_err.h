@@ -48,7 +48,7 @@ struct ckd_err_stack {
 void ckd_err_stack_init(struct ckd_err_stack *stack);
 
 void ckd_err_stack_push(struct ckd_err_stack *stack,
-                        struct ckd_err_frame frame);
+                        const struct ckd_err_frame frame);
 
 const char *ckd_strerror(int errnum);
 

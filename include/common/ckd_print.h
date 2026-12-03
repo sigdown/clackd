@@ -3,6 +3,6 @@
 
 #include "ckd_fd_pool.h"
 
-void ckd_fd_pool_print(const struct ckd_fd_pool *fdp);
+void ckd_fd_pool_print(const struct ckd_fd_pool *pool);
 
 #endif

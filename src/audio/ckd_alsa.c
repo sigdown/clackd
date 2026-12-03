@@ -16,19 +16,23 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx)
                                     .stream = SND_PCM_STREAM_PLAYBACK,
                                     .format = SND_PCM_FORMAT_S16_LE};
 
-    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)ctx->backend->audio_ctx;
-    
-    alsa_ctx->buf = (int16_t *)malloc(CLICK_FRAMES * sizeof(int16_t));
+    struct ckd_alsa_ctx *alsa_ctx =
+        (struct ckd_alsa_ctx *)calloc(0, sizeof(struct ckd_alsa_ctx));
 
-    if (!alsa_ctx->buf) {
-        ckd_err_stack_push(ctx->stack,
+    if (!alsa_ctx) {
+        ckd_err_stack_push(&ctx->stack,
                            CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
-    
-    ctx->backend->ops->play = ckd_alsa_play;
-    ctx->backend->ops->close = ckd_alsa_close;
-    
+
+    alsa_ctx->buf = (int16_t *)calloc(0, CLICK_FRAMES * sizeof(int16_t));
+
+    if (!alsa_ctx->buf) {
+        ckd_err_stack_push(&ctx->stack,
+                           CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+        return CKD_ERR;
+    }
+
     alsa_ctx->frames = CLICK_FRAMES;
 
     int rc;
@@ -36,17 +40,25 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx)
     rc = snd_pcm_open(&alsa_ctx->pcm, alsa_cfg.name, alsa_cfg.stream, 0);
 
     if (rc < 0) {
-        ckd_err_stack_push(ctx->stack, CKD_ERR_SET(rc, snd_strerror));
+        ckd_err_stack_push(&ctx->stack, CKD_ERR_SET(rc, snd_strerror));
         return CKD_ERR;
     }
 
-    rc = snd_pcm_set_params(alsa_ctx->pcm, alsa_cfg.format, alsa_cfg.access,
-                            1, alsa_cfg.rate, 1, alsa_cfg.latency);
+    rc = snd_pcm_set_params(alsa_ctx->pcm, alsa_cfg.format, alsa_cfg.access, 1,
+                            alsa_cfg.rate, 1, alsa_cfg.latency);
 
     if (rc < 0) {
+        ckd_err_stack_push(&ctx->stack, CKD_ERR_SET(rc, snd_strerror));
         snd_pcm_close(alsa_ctx->pcm);
         return CKD_ERR;
     }
+
+    struct ckd_audio_ops alsa_ops = {.play = ckd_alsa_play,
+                                     .close = ckd_alsa_close};
+
+    struct ckd_audio_backend backend = {.ops = alsa_ops, .audio_ctx = alsa_ctx};
+
+    ctx->backend = backend;
 
     for (size_t i = 0; i < CLICK_FRAMES; ++i)
         alsa_ctx->buf[i] = i;
@@ -82,9 +94,9 @@ enum ckd_res ckd_alsa_play(const struct ckd_audio_backend *backend,
     return CKD_OK;
 }
 
-void ckd_alsa_close(struct ckd_ctx *ctx)
+void ckd_alsa_close(struct ckd_audio_backend *backend)
 {
-    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)ctx->backend->audio_ctx;
+    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)backend->audio_ctx;
 
     if (alsa_ctx->pcm != NULL) {
         snd_pcm_drain(alsa_ctx->pcm);
@@ -93,6 +105,8 @@ void ckd_alsa_close(struct ckd_ctx *ctx)
     }
 
     free(alsa_ctx->buf);
+    free(alsa_ctx);
     alsa_ctx->buf = NULL;
     alsa_ctx->frames = 0;
+    alsa_ctx = NULL;
 }

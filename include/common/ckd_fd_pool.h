@@ -18,7 +18,7 @@ enum ckd_fd_type {
 
 struct ckd_fd_entry;
 
-typedef enum ckd_res ckd_handle_fn(struct pollfd *pollfd,
+typedef enum ckd_res ckd_handle_fn(const struct pollfd *pollfd,
                                    const struct ckd_audio_backend *backend,
                                    struct ckd_err_stack *stack);
 
@@ -45,11 +45,11 @@ struct ckd_fd_pool {
     size_t len;
 };
 
-enum ckd_res ckd_fd_pool_init(struct ckd_ctx *ctx, size_t cap);
+enum ckd_res ckd_fd_pool_init(struct ckd_ctx *ctx, const size_t cap);
 
 enum ckd_res ckd_fd_pool_add(struct ckd_ctx *ctx,
-                             struct ckd_fd_entry entry,
-                             struct pollfd pollfd);
+                             const struct ckd_fd_entry entry,
+                             const struct pollfd pollfd);
 
 enum ckd_res ckd_fd_pool_poll(struct ckd_ctx *ctx);
 
