@@ -16,6 +16,10 @@
 #include "ckd_fd_pool.h"
 #include "ckd_event.h"
 
+/*
+ * probably can be simplified
+ */
+
 enum ckd_res ckd_evdev_scan(struct ckd_ctx *ctx)
 {
     DIR *dir = opendir("/dev/input/");
