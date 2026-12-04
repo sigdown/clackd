@@ -4,6 +4,10 @@
 #include "ckd_err.h"
 #include "ckd_audio.h"
 
+/*
+ * clackd runtime context. Core of the application.
+ */
+
 struct ckd_ctx {
     struct ckd_fd_pool *pool;
     struct ckd_err_stack stack;
