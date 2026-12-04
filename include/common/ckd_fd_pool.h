@@ -7,9 +7,11 @@
 #include <stddef.h>
 
 #include "ckd_err.h"
-#include "ckd_ctx.h"
+#include "ckd_audio.h"
 
 #define CKD_EVDEV_NAME_CAP 64
+
+struct ckd_ctx;
 
 enum ckd_fd_type {
     CKD_FD_EVDEV,

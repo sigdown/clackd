@@ -17,7 +17,7 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx)
                                     .format = SND_PCM_FORMAT_S16_LE};
 
     struct ckd_alsa_ctx *alsa_ctx =
-        (struct ckd_alsa_ctx *)calloc(0, sizeof(struct ckd_alsa_ctx));
+        (struct ckd_alsa_ctx *)calloc(1, sizeof(struct ckd_alsa_ctx));
 
     if (!alsa_ctx) {
         ckd_err_stack_push(&ctx->stack,
@@ -25,7 +25,7 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx)
         return CKD_ERR;
     }
 
-    alsa_ctx->buf = (int16_t *)calloc(0, CLICK_FRAMES * sizeof(int16_t));
+    alsa_ctx->buf = (int16_t *)calloc(CLICK_FRAMES, sizeof(int16_t)); // head buffer of
 
     if (!alsa_ctx->buf) {
         ckd_err_stack_push(&ctx->stack,
@@ -106,6 +106,7 @@ void ckd_alsa_close(struct ckd_audio_backend *backend)
 
     free(alsa_ctx->buf);
     free(alsa_ctx);
+    
     alsa_ctx->buf = NULL;
     alsa_ctx->frames = 0;
     alsa_ctx = NULL;
