@@ -35,8 +35,14 @@ struct ckd_config_map {
     size_t len;
 };
 
-enum ckd_res ckd_config_init(struct ckd_config_map *map,
+enum ckd_res ckd_config_alloc(struct ckd_config_map *map,
                              size_t size,
                              struct ckd_err_stack *stack);
+
+enum ckd_res ckd_config_add(struct ckd_config_map *map,
+                            struct ckd_config_item item,
+                            struct ckd_err_stack *stack);
+
+enum ckd_res ckd_config_parse(struct ckd_config_map *map);
 
 #endif

@@ -5,8 +5,8 @@
 #include "ckd_err.h"
 
 enum ckd_res ckd_config_alloc(struct ckd_config_map *map,
-                             size_t size,
-                             struct ckd_err_stack *stack)
+                              size_t size,
+                              struct ckd_err_stack *stack)
 {
     map->items =
         (struct ckd_config_item *)calloc(size, sizeof(struct ckd_config_item));
@@ -15,6 +15,34 @@ enum ckd_res ckd_config_alloc(struct ckd_config_map *map,
         ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
+
+    map->cap = size;
+    map->len = 0;
+
+    return CKD_OK;
+}
+
+enum ckd_res ckd_config_add(struct ckd_config_map *map,
+                            struct ckd_config_item item,
+                            struct ckd_err_stack *stack)
+{
+    if (map->len == map->cap) {
+        size_t new_cap = map->cap * 2;
+
+        struct ckd_config_item *tmp_item =
+            realloc(map->items, sizeof(struct ckd_config_item) * new_cap);
+
+        if (!tmp_item) {
+            ckd_err_stack_push(stack,
+                               CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+            return CKD_ERR;
+        }
+
+        map->items = tmp_item;
+    }
+
+    map->items[map->len] = item;
+    map->len++;
 
     return CKD_OK;
 }
