@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "ckd_err.h"
+
 enum ckd_backend_type {
     CKD_BACKEND_ALSA = 0,
     CKD_BACKEND_PIPEWIRE,
@@ -20,7 +22,7 @@ enum ckd_config_item_type {
 struct ckd_config_item {
     enum ckd_config_item_type type;
     char *label;
-    
+
     union {
         bool boolean;
         char *string;
@@ -32,5 +34,9 @@ struct ckd_config_map {
     size_t cap;
     size_t len;
 };
+
+enum ckd_res ckd_config_init(struct ckd_config_map *map,
+                             size_t size,
+                             struct ckd_err_stack *stack);
 
 #endif
