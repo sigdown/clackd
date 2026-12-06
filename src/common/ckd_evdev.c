@@ -11,10 +11,11 @@
 #include <fcntl.h>
 #include <stdint.h>
 
-#include "ckd_dev.h"
+#include "ckd_evdev.h"
 #include "ckd_err.h"
 #include "ckd_fd_pool.h"
 #include "ckd_event.h"
+#include "ckd_ctx.h"
 
 /*
  * probably can be simplified

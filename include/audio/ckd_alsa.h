@@ -5,12 +5,14 @@
 #include <alsa/asoundlib.h>
 
 #include "ckd_err.h"
-#include "ckd_ctx.h"
-#include "ckd_audio.h"
 
 #define SAMPLE_RATE 44100
 #define CLICK_DURATION_MS 50
 #define CLICK_FRAMES (SAMPLE_RATE * CLICK_DURATION_MS / 1000)
+
+struct ckd_ctx;
+
+struct ckd_audio_backend;
 
 /*
  * ALSA config structure itself.

@@ -1,5 +1,5 @@
-#ifndef CKD_DEV_H
-#define CKD_DEV_H
+#ifndef CKD_EVDEV_H
+#define CKD_EVDEV_H
 
 #include <poll.h>
 #include <sys/types.h>
@@ -7,7 +7,9 @@
 #include <stddef.h>
 #include <dirent.h>
 
-#include "ckd_ctx.h"
+#include "ckd_err.h"
+
+struct ckd_ctx;
 
 /*
  * evdev name length.

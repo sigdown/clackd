@@ -10,7 +10,7 @@
 
 #include "ckd_alsa.h"
 #include "ckd_ctx.h"
-#include "ckd_dev.h"
+#include "ckd_evdev.h"
 #include "ckd_err.h"
 #include "ckd_fd_pool.h"
 

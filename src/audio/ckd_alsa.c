@@ -25,7 +25,7 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx)
         return CKD_ERR;
     }
 
-    alsa_ctx->buf = (int16_t *)calloc(CLICK_FRAMES, sizeof(int16_t)); // head buffer of
+    alsa_ctx->buf = (int16_t *)calloc(CLICK_FRAMES, sizeof(int16_t));
 
     if (!alsa_ctx->buf) {
         ckd_err_stack_push(&ctx->stack,
@@ -106,8 +106,4 @@ void ckd_alsa_close(struct ckd_audio_backend *backend)
 
     free(alsa_ctx->buf);
     free(alsa_ctx);
-    
-    alsa_ctx->buf = NULL;
-    alsa_ctx->frames = 0;
-    alsa_ctx = NULL;
 }
