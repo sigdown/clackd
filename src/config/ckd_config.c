@@ -50,7 +50,7 @@ enum ckd_res ckd_config_add(struct ckd_config_map *map,
     return CKD_OK;
 }
 
-enum ckd_res ckd_config_parse(char *buf, struct ckd_err_stack *stack)
+enum ckd_res ckd_config_open(int *fd, struct ckd_err_stack *stack)
 {
     const char *user_env = getenv("USER");
 
@@ -62,24 +62,48 @@ enum ckd_res ckd_config_parse(char *buf, struct ckd_err_stack *stack)
         return CKD_ERR;
     }
 
-    int fd = open(path, O_RDONLY);
+    int tmp_fd = open(path, O_RDONLY);
 
-    if (fd != -1) {
+    if (tmp_fd != -1) {
         ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
 
-    ssize_t nread;
+    *fd = tmp_fd;
 
-    while (1) {
-        nread = read(fd, buf, CKD_OUTER_CONFSIZE);
+    return CKD_OK;
+}
 
-        if (nread == -1) {
-            ckd_err_stack_push(stack,
-                               CKD_ERR_SET(errno, ckd_std_strerror_wrap));
-            return CKD_ERR;
-        } else if (nread == 0) {
-            break;
-        }
+enum ckd_res ckd_config_parse(struct ckd_config_map *map,
+                              struct ckd_err_stack *stack)
+{
+    int fd;
+    
+    if (ckd_config_open(&fd, stack) == CKD_ERR) {
+        ckd_err_stack_push(stack, CKD_ERR_SET(CKD_ECONFIG_OPEN, ckd_strerror));
+        return CKD_ERR;
     }
+    
+    char *line = NULL;
+    size_t cap = 0;
+    ssize_t nread;
+    
+    FILE *file = fdopen(fd, "r");
+    
+    if (!file) {
+        close(fd);
+        ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+        return CKD_ERR;
+    }
+    
+    while ((nread = getline(&line, &cap, file)) != -1) {
+        printf("%s\n", line);
+    }
+    
+    enum ckd_res res = feof(file) && !ferror(file) ? CKD_OK : CKD_ERR;
+    
+    free(line);
+    fclose(file);
+    
+    return res;
 }
