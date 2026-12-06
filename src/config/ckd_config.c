@@ -1,5 +1,8 @@
+#include <fcntl.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
+#include <unistd.h>
 
 #include "ckd_config.h"
 #include "ckd_err.h"
@@ -45,4 +48,38 @@ enum ckd_res ckd_config_add(struct ckd_config_map *map,
     map->len++;
 
     return CKD_OK;
+}
+
+enum ckd_res ckd_config_parse(char *buf, struct ckd_err_stack *stack)
+{
+    const char *user_env = getenv("USER");
+
+    char path[4096];
+
+    if (snprintf(path, sizeof(path), "home/%s/.config/clackd/clackd.conf",
+                 user_env) < 0) {
+        ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+        return CKD_ERR;
+    }
+
+    int fd = open(path, O_RDONLY);
+
+    if (fd != -1) {
+        ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+        return CKD_ERR;
+    }
+
+    ssize_t nread;
+
+    while (1) {
+        nread = read(fd, buf, CKD_OUTER_CONFSIZE);
+
+        if (nread == -1) {
+            ckd_err_stack_push(stack,
+                               CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+            return CKD_ERR;
+        } else if (nread == 0) {
+            break;
+        }
+    }
 }

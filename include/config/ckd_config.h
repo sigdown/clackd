@@ -6,6 +6,8 @@
 
 #include "ckd_err.h"
 
+#define CKD_OUTER_CONFSIZE 4096
+
 enum ckd_backend_type {
     CKD_BACKEND_ALSA = 0,
     CKD_BACKEND_PIPEWIRE,
@@ -36,13 +38,13 @@ struct ckd_config_map {
 };
 
 enum ckd_res ckd_config_alloc(struct ckd_config_map *map,
-                             size_t size,
-                             struct ckd_err_stack *stack);
+                              size_t size,
+                              struct ckd_err_stack *stack);
 
 enum ckd_res ckd_config_add(struct ckd_config_map *map,
                             struct ckd_config_item item,
                             struct ckd_err_stack *stack);
 
-enum ckd_res ckd_config_parse(struct ckd_config_map *map);
+enum ckd_res ckd_config_read(char *buf, struct ckd_err_stack *stack);
 
 #endif
