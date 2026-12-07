@@ -38,6 +38,7 @@ enum ckd_err {
     CKD_EINIT_FD_POOL,
     CKD_EADD_FD_POOL,
     CKD_EINIT_AUDIO_BACKEND,
+    CKD_ESCAN,
     CKD_ECONFIG_OPEN
 };
 

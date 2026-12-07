@@ -13,6 +13,7 @@
 #include "ckd_evdev.h"
 #include "ckd_err.h"
 #include "ckd_fd_pool.h"
+#include "ckd_config.h"
 
 int main(void)
 {
@@ -27,19 +28,24 @@ int main(void)
         goto out_cleanup;
     }
 
+    if (ckd_config_parse(NULL, &stack) != CKD_OK) {
+        ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_EINIT_FD_POOL, ckd_strerror));
+        goto out_cleanup;
+    }
+
     if (ckd_alsa_init(&ctx) != CKD_OK) {
         ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_EINIT_AUDIO_BACKEND, ckd_strerror));
         goto out_cleanup;
     }
 
     if (ckd_evdev_scan(&ctx) != CKD_OK) {
-        ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_ESCAN_EVDEV, ckd_strerror));
+        ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_ESCAN, ckd_strerror));
         goto out_cleanup;
     }
 
     for (;;) {
         if (ckd_fd_pool_poll(&ctx) == CKD_ERR) {
-            ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_ESCAN_EVDEV, ckd_strerror));
+            ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_ESCAN, ckd_strerror));
             goto out_cleanup;
         }
     }

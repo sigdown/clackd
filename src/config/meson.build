@@ -7,5 +7,6 @@ config = static_library(
 )
 
 config_dep = declare_dependency(
+    link_with: config,
     include_directories: [inc_common, inc_config]
 )

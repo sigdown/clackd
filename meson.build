@@ -18,5 +18,5 @@ inc_config = include_directories('include/config')
 
 subdir('src/common')
 subdir('src/audio')
-subdir('src/daemon')
 subdir('src/config')
+subdir('src/daemon')
