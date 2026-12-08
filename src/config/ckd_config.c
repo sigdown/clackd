@@ -50,7 +50,7 @@ enum ckd_res ckd_config_add(struct ckd_config_map *map,
     return CKD_OK;
 }
 
-enum ckd_res ckd_config_open(FILE *file, struct ckd_err_stack *stack)
+enum ckd_res ckd_config_open(FILE **file, struct ckd_err_stack *stack)
 {
     const char *user_env = getenv("HOME");
 
@@ -69,7 +69,7 @@ enum ckd_res ckd_config_open(FILE *file, struct ckd_err_stack *stack)
         return CKD_ERR;
     }
 
-    file = tmp_file;
+    *file = tmp_file;
 
     return CKD_OK;
 }
@@ -79,7 +79,7 @@ enum ckd_res ckd_config_parse(struct ckd_config_map *map,
 {
     FILE *file = NULL;
     
-    if (ckd_config_open(file, stack) == CKD_ERR) {
+    if (ckd_config_open(&file, stack) != CKD_OK) {
         ckd_err_stack_push(stack, CKD_ERR_SET(CKD_EOPEN, ckd_strerror));
         return CKD_ERR;
     }

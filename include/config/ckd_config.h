@@ -46,7 +46,7 @@ enum ckd_res ckd_config_add(struct ckd_config_map *map,
                             struct ckd_config_item item,
                             struct ckd_err_stack *stack);
 
-enum ckd_res ckd_config_open(FILE *file, struct ckd_err_stack *stack);
+enum ckd_res ckd_config_open(FILE **file, struct ckd_err_stack *stack);
 
 enum ckd_res ckd_config_parse(struct ckd_config_map *map, struct ckd_err_stack *stack);
 
