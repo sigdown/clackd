@@ -50,26 +50,26 @@ enum ckd_res ckd_config_add(struct ckd_config_map *map,
     return CKD_OK;
 }
 
-enum ckd_res ckd_config_open(int *fd, struct ckd_err_stack *stack)
+enum ckd_res ckd_config_open(FILE *file, struct ckd_err_stack *stack)
 {
-    const char *user_env = getenv("USER");
+    const char *user_env = getenv("HOME");
 
     char path[4096];
 
-    if (snprintf(path, sizeof(path), "/home/%s/.config/clackd/clackd.conf",
+    if (snprintf(path, sizeof(path), "%s/.config/clackd/clackd.conf",
                  user_env) < 0) {
         ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
 
-    int tmp_fd = open(path, O_RDONLY);
+    FILE *tmp_file = fopen(path, "r");
 
-    if (tmp_fd == -1) {
+    if (!tmp_file) {
         ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
 
-    *fd = tmp_fd;
+    file = tmp_file;
 
     return CKD_OK;
 }
@@ -77,9 +77,9 @@ enum ckd_res ckd_config_open(int *fd, struct ckd_err_stack *stack)
 enum ckd_res ckd_config_parse(struct ckd_config_map *map,
                               struct ckd_err_stack *stack)
 {
-    int fd;
+    FILE *file = NULL;
     
-    if (ckd_config_open(&fd, stack) == CKD_ERR) {
+    if (ckd_config_open(file, stack) == CKD_ERR) {
         ckd_err_stack_push(stack, CKD_ERR_SET(CKD_EOPEN, ckd_strerror));
         return CKD_ERR;
     }
@@ -87,14 +87,6 @@ enum ckd_res ckd_config_parse(struct ckd_config_map *map,
     char *line = NULL;
     size_t cap = 0;
     ssize_t nread;
-    
-    FILE *file = fdopen(fd, "r");
-    
-    if (!file) {
-        close(fd);
-        ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
-        return CKD_ERR;
-    }
     
     while ((nread = getline(&line, &cap, file)) != -1) {
         printf("%s\n", line);
