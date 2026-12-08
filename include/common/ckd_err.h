@@ -35,11 +35,11 @@ enum ckd_res {
 
 enum ckd_err {
     CKD_ERR_NONE = 0,
-    CKD_EINIT_FD_POOL,
-    CKD_EADD_FD_POOL,
-    CKD_EINIT_AUDIO_BACKEND,
+    CKD_EINIT,
+    CKD_EADD,
     CKD_ESCAN,
-    CKD_ECONFIG_OPEN
+    CKD_EOPEN,
+    CKD_EPARSE
 };
 
 /*
@@ -69,9 +69,9 @@ void ckd_err_stack_init(struct ckd_err_stack *stack);
 
 /*
  * Pushes error frame copy into the stack given by pointer.
- * 
+ *
  * If the *stack is NULL, the function does not write the frame to the stack.
- * 
+ *
  * Returns nothing.
  */
 
@@ -89,5 +89,15 @@ const char *ckd_strerror(int errnum);
  */
 
 const char *ckd_std_strerror_wrap(int errnum);
+
+/*
+ * Backbone of the whole error module.
+ *
+ * Prints all error history from top to bottom.
+ *
+ * Returns nothing.
+ */
+
+void ckd_backtrace(struct ckd_err_stack *stack);
 
 #endif

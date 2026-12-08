@@ -56,7 +56,7 @@ enum ckd_res ckd_config_open(int *fd, struct ckd_err_stack *stack)
 
     char path[4096];
 
-    if (snprintf(path, sizeof(path), "home/%s/.config/clackd/clackd.conf",
+    if (snprintf(path, sizeof(path), "/home/%s/.config/clackd/clackd.conf",
                  user_env) < 0) {
         ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
@@ -64,7 +64,7 @@ enum ckd_res ckd_config_open(int *fd, struct ckd_err_stack *stack)
 
     int tmp_fd = open(path, O_RDONLY);
 
-    if (tmp_fd != -1) {
+    if (tmp_fd == -1) {
         ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
@@ -80,7 +80,7 @@ enum ckd_res ckd_config_parse(struct ckd_config_map *map,
     int fd;
     
     if (ckd_config_open(&fd, stack) == CKD_ERR) {
-        ckd_err_stack_push(stack, CKD_ERR_SET(CKD_ECONFIG_OPEN, ckd_strerror));
+        ckd_err_stack_push(stack, CKD_ERR_SET(CKD_EOPEN, ckd_strerror));
         return CKD_ERR;
     }
     

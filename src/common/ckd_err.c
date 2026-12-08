@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 
 #include "ckd_err.h"
@@ -25,8 +26,16 @@ void ckd_err_stack_push(struct ckd_err_stack *stack, struct ckd_err_frame frame)
 const char *ckd_strerror(int errnum)
 {
     switch (errnum) {
-    case CKD_EADD_FD_POOL:
-        return "Failed to add new entry to fd pool";
+    case CKD_EINIT:
+        return "Cannot init";
+    case CKD_EADD:
+        return "Failed to add";
+    case CKD_ESCAN:
+        return "Failed to scan device directory";
+    case CKD_EOPEN:
+        return "Failed to open resource";
+    case CKD_EPARSE:
+        return "Parse error";
     default:
         return "Unknown error";
     }
@@ -35,4 +44,22 @@ const char *ckd_strerror(int errnum)
 const char *ckd_std_strerror_wrap(int errnum)
 {
     return strerror(errnum);
+}
+
+void ckd_backtrace(struct ckd_err_stack *stack)
+{
+    if (!stack)
+        return;
+
+    if (stack->truncated)
+        printf("Warning! Error stack is truncated.\n");
+
+    for (size_t i = stack->len; i-- > 0; ) {
+        struct ckd_err_frame *frame = &stack->frames[i];
+        ckd_strerror_fn *fn = frame->strerror;
+
+        fprintf(stderr, "at %s:%d \n    -> in function %s \n    -> with errnum %d: \n    -> %s\n",
+                frame->file, frame->line, frame->func, frame->errnum,
+                fn(frame->errnum));
+    }
 }

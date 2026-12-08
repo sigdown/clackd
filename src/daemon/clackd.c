@@ -23,18 +23,20 @@ int main(void)
     struct ckd_ctx ctx;
     ctx.stack = stack;
 
-    if (ckd_fd_pool_init(&ctx, 16) != CKD_OK) {
-        ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_EINIT_FD_POOL, ckd_strerror));
-        goto out_cleanup;
+    if (ckd_config_parse(NULL, &ctx.stack) != CKD_OK) {
+        ckd_err_stack_push(&ctx.stack,
+                           CKD_ERR_SET(CKD_EPARSE, ckd_strerror));
+        ckd_backtrace(&ctx.stack);
+        return EXIT_FAILURE;
     }
 
-    if (ckd_config_parse(NULL, &stack) != CKD_OK) {
-        ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_EINIT_FD_POOL, ckd_strerror));
+    if (ckd_fd_pool_init(&ctx, 16) != CKD_OK) {
+        ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_EINIT, ckd_strerror));
         goto out_cleanup;
     }
 
     if (ckd_alsa_init(&ctx) != CKD_OK) {
-        ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_EINIT_AUDIO_BACKEND, ckd_strerror));
+        ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_EINIT, ckd_strerror));
         goto out_cleanup;
     }
 
@@ -53,5 +55,6 @@ int main(void)
 out_cleanup:
     ckd_fd_pool_free(&ctx);
     ckd_alsa_close(&ctx.backend);
+    ckd_backtrace(&stack);
     return EXIT_FAILURE;
 }
