@@ -15,11 +15,17 @@ enum ckd_backend_type {
     CKD_BACKEND_OSS
 };
 
+enum ckd_config_line_type {
+    CKD_CONFIG_LINE_COMMENT = 0,
+    CKD_CONFIG_LINE_PARAM,
+    CKD_CONFIG_LINE_JUNK
+};
+
 enum ckd_config_item_type {
     CKD_CONFIG_ITEM_BACKEND = 0,
-    CKD_CONFIG_ITEM_EV,
-    CKD_CONFIG_ITEM_KEY,
-    CKD_CONFIG_ITEM_PATH
+    CKD_CONFIG_ITEM_EVENT,
+    CKD_CONFIG_ITEM_CODE,
+    CKD_CONFIG_ITEM_BIND,
 };
 
 struct ckd_config_item {

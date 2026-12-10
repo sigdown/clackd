@@ -23,7 +23,7 @@ enum ckd_res ckd_evdev_handle(const struct pollfd *pollfd,
     }
 
     if ((size_t)n == ie_size) {
-        if (ie.type == EV_KEY && ie.value == 1) {
+        if (ie.type == EV_KEY && (ie.value == 1 || ie.value == 2)) {
             backend->ops.play(backend, stack);
         }
     } else {

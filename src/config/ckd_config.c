@@ -7,6 +7,11 @@
 #include "ckd_config.h"
 #include "ckd_err.h"
 
+static inline enum ckd_config_line_type config_line_check(const char *line)
+{
+    
+}
+
 enum ckd_res ckd_config_alloc(struct ckd_config_map *map,
                               size_t size,
                               struct ckd_err_stack *stack)

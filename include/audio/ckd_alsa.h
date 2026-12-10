@@ -7,7 +7,7 @@
 #include "ckd_err.h"
 
 #define SAMPLE_RATE 44100
-#define CLICK_DURATION_MS 100
+#define CLICK_DURATION_MS 40
 #define CLICK_FRAMES (SAMPLE_RATE * CLICK_DURATION_MS / 1000)
 
 struct ckd_ctx;
