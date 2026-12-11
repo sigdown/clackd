@@ -7,9 +7,29 @@
 #include "ckd_config.h"
 #include "ckd_err.h"
 
-static inline enum ckd_config_line_type config_line_check(const char *line)
+static inline enum ckd_config_line_type config_line_check(char line[])
 {
-    
+    size_t eq_size = 0;
+
+    for (size_t i = 0; i < strlen(line); ++i) {
+        if (line[i] == '#')
+            return CKD_CONFIG_LINE_COMMENT;
+        else if (line[i] == '=')
+            eq_size++;
+    }
+
+    if (eq_size != 1)
+        return CKD_CONFIG_LINE_JUNK;
+
+    size_t token_cnt = 0;
+
+    for (char *token = strtok(line, "="); token != 0; token = strtok(NULL, ",")) {
+        printf("%s\n", token);
+        if (token_cnt++ > 2)
+            return CKD_CONFIG_LINE_JUNK;
+    }
+
+    return CKD_CONFIG_LINE_PARAM;
 }
 
 enum ckd_res ckd_config_alloc(struct ckd_config_map *map,
@@ -83,24 +103,24 @@ enum ckd_res ckd_config_parse(struct ckd_config_map *map,
                               struct ckd_err_stack *stack)
 {
     FILE *file = NULL;
-    
+
     if (ckd_config_open(&file, stack) != CKD_OK) {
         ckd_err_stack_push(stack, CKD_ERR_SET(CKD_EOPEN, ckd_strerror));
         return CKD_ERR;
     }
-    
+
     char *line = NULL;
     size_t cap = 0;
     ssize_t nread;
-    
+
     while ((nread = getline(&line, &cap, file)) != -1) {
-        printf("%s\n", line);
+        config_line_check(line);
     }
-    
+
     enum ckd_res res = feof(file) && !ferror(file) ? CKD_OK : CKD_ERR;
-    
+
     free(line);
     fclose(file);
-    
+
     return res;
 }
