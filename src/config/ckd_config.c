@@ -7,7 +7,23 @@
 #include "ckd_config.h"
 #include "ckd_err.h"
 
-static inline enum ckd_config_line_type config_line_check(char line[])
+static const char *const opt_names[] = {
+    [CKD_OPT_BACKEND] = "backend",
+    [CKD_OPT_VOLUME] = "volume"
+};
+
+static const char *const backend_names[] = {
+    [CKD_BACKEND_ALSA] = "alsa",
+    [CKD_BACKEND_OSS] = "oss"
+};
+
+static const char *const action_names[] = {
+    [CKD_ACT_PRESS] = "press",
+    [CKD_ACT_RELEASE] = "release",
+    [CKD_ACT_REPEAT] = "repeat"
+};
+
+static enum ckd_config_line_type config_line_check(char line[])
 {
     size_t eq_size = 0;
 
@@ -30,6 +46,11 @@ static inline enum ckd_config_line_type config_line_check(char line[])
     }
 
     return CKD_CONFIG_LINE_PARAM;
+}
+
+static inline bool config_param_check(char param[])
+{
+    
 }
 
 enum ckd_res ckd_config_alloc(struct ckd_config_map *map,

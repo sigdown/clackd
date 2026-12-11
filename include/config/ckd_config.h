@@ -7,12 +7,21 @@
 
 #include "ckd_err.h"
 
-#define CKD_OUTER_CONFSIZE 4096
+enum ckd_config_opt_id {
+    CKD_OPT_BACKEND = 0,
+    CKD_OPT_VOLUME,
+    CKD_OPT_ACTION
+};
 
-enum ckd_backend_type {
+enum ckd_config_backend_id {
     CKD_BACKEND_ALSA = 0,
-    CKD_BACKEND_PIPEWIRE,
     CKD_BACKEND_OSS
+};
+
+enum ckd_config_act_id {
+    CKD_ACT_PRESS = 0,
+    CKD_ACT_RELEASE,
+    CKD_ACT_REPEAT
 };
 
 enum ckd_config_line_type {
@@ -29,8 +38,8 @@ enum ckd_config_item_type {
 };
 
 struct ckd_config_item {
+    char *key;
     enum ckd_config_item_type type;
-    char *label;
 
     union {
         bool boolean;
