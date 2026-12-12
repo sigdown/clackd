@@ -14,7 +14,8 @@ enum ckd_config_opt_id {
 };
 
 enum ckd_config_backend_id {
-    CKD_BACKEND_ALSA = 0,
+    CKD_BACKEND_AUTO = 0,
+    CKD_BACKEND_ALSA,
     CKD_BACKEND_OSS
 };
 
@@ -28,6 +29,12 @@ enum ckd_config_line_type {
     CKD_CONFIG_LINE_COMMENT = 0,
     CKD_CONFIG_LINE_PARAM,
     CKD_CONFIG_LINE_JUNK
+};
+
+enum ckd_config_param_type {
+    CKD_CONFIG_PARAM_BACKEND = 0,
+    CKD_CONFIG_PARAM_BIND,
+    CKD_CONFIG_PARAM_INV
 };
 
 enum ckd_config_item_type {

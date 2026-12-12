@@ -7,21 +7,22 @@
 #include "ckd_config.h"
 #include "ckd_err.h"
 
-static const char *const opt_names[] = {
-    [CKD_OPT_BACKEND] = "backend",
-    [CKD_OPT_VOLUME] = "volume"
-};
+#define OPT_COUNT 2
+#define BACKEND_COUNT 3
+#define ACT_COUNT 3
 
-static const char *const backend_names[] = {
+static const char *const opt_names[OPT_COUNT] = {
+    [CKD_OPT_BACKEND] = "backend", [CKD_OPT_VOLUME] = "volume"};
+
+static const char *const backend_names[BACKEND_COUNT] = {
+    [CKD_BACKEND_AUTO] = "auto",
     [CKD_BACKEND_ALSA] = "alsa",
-    [CKD_BACKEND_OSS] = "oss"
-};
+    [CKD_BACKEND_OSS] = "oss"};
 
-static const char *const action_names[] = {
+static const char *const action_names[ACT_COUNT] = {
     [CKD_ACT_PRESS] = "press",
     [CKD_ACT_RELEASE] = "release",
-    [CKD_ACT_REPEAT] = "repeat"
-};
+    [CKD_ACT_REPEAT] = "repeat"};
 
 static enum ckd_config_line_type config_line_check(char line[])
 {
@@ -39,7 +40,8 @@ static enum ckd_config_line_type config_line_check(char line[])
 
     size_t token_cnt = 0;
 
-    for (char *token = strtok(line, "="); token != 0; token = strtok(NULL, ",")) {
+    for (char *token = strtok(line, "="); token != 0;
+         token = strtok(NULL, ",")) {
         printf("%s\n", token);
         if (token_cnt++ > 2)
             return CKD_CONFIG_LINE_JUNK;
@@ -48,9 +50,29 @@ static enum ckd_config_line_type config_line_check(char line[])
     return CKD_CONFIG_LINE_PARAM;
 }
 
-static inline bool config_param_check(char param[])
+static enum ckd_config_param_type config_param_check(char key[], char value[])
 {
-    
+    int key_type = -1;
+
+    for (size_t i = 0; i < sizeof(opt_names) / sizeof(opt_names[0]); ++i) {
+        if (strcmp(key, opt_names[i]) == 0)
+            key_type = i;
+    }
+
+    for (size_t i = 0; i < sizeof(backend_names) / sizeof(backend_names[0]);
+         ++i) {
+        if (strcmp(key, opt_names[i]) == 0)
+            key_type = i;
+    }
+
+    for (size_t i = 0; i < sizeof(action_names) / sizeof(action_names[0]);
+         ++i) {
+        if (strcmp(key, opt_names[i]) == 0)
+            key_type = i;
+    }
+
+    if (key_type == -1)
+        return CKD_CONFIG_PARAM_INV;
 }
 
 enum ckd_res ckd_config_alloc(struct ckd_config_map *map,
