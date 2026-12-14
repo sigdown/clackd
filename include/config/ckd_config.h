@@ -2,47 +2,25 @@
 #define CKD_CONFIG_H
 
 #include <stdbool.h>
-#include <string.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "ckd_err.h"
 
-enum ckd_config_opt_id {
-    CKD_OPT_BACKEND = 0,
-    CKD_OPT_VOLUME,
-    CKD_OPT_ACTION
-};
-
-enum ckd_config_backend_id {
-    CKD_BACKEND_AUTO = 0,
-    CKD_BACKEND_ALSA,
-    CKD_BACKEND_OSS
-};
-
-enum ckd_config_act_id {
-    CKD_ACT_PRESS = 0,
-    CKD_ACT_RELEASE,
-    CKD_ACT_REPEAT
-};
-
 enum ckd_config_line_type {
-    CKD_CONFIG_LINE_COMMENT = 0,
+    CKD_CONFIG_LINE_COMMENT,
     CKD_CONFIG_LINE_PARAM,
     CKD_CONFIG_LINE_JUNK
 };
 
-enum ckd_config_param_type {
-    CKD_CONFIG_PARAM_BACKEND = 0,
-    CKD_CONFIG_PARAM_BIND,
-    CKD_CONFIG_PARAM_INV
+enum ckd_config_single_key_id {
+    CKD_CONFIG_KEY_BACKEND,
+    CKD_CONFIG_KEY_VOLUME,
 };
 
-enum ckd_config_item_type {
-    CKD_CONFIG_ITEM_BACKEND = 0,
-    CKD_CONFIG_ITEM_EVENT,
-    CKD_CONFIG_ITEM_CODE,
-    CKD_CONFIG_ITEM_BIND,
-};
+enum ckd_config_part_key_id {
+    CKD_CONFIG_KEY
+}
 
 struct ckd_config_item {
     char *key;
@@ -70,6 +48,7 @@ enum ckd_res ckd_config_add(struct ckd_config_map *map,
 
 enum ckd_res ckd_config_open(FILE **file, struct ckd_err_stack *stack);
 
-enum ckd_res ckd_config_parse(struct ckd_config_map *map, struct ckd_err_stack *stack);
+enum ckd_res ckd_config_parse(struct ckd_config_map *map,
+                              struct ckd_err_stack *stack);
 
 #endif

@@ -38,8 +38,7 @@ enum ckd_err {
     CKD_EINIT,
     CKD_EADD,
     CKD_ESCAN,
-    CKD_EOPEN,
-    CKD_EPARSE
+    CKD_EOPEN
 };
 
 /*
