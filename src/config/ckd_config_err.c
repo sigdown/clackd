@@ -1,4 +1,4 @@
-#include " ckd_config_err.h"
+#include "ckd_config_err.h"
 
 const char *ckd_config_strerror(int errnum)
 {
