@@ -6,7 +6,8 @@ config = static_library(
         'ckd_config.c',
         'ckd_config_err.c'
     ),
-    include_directories: [inc_common, inc_config]
+    include_directories: [inc_common, inc_config],
+    dependencies: [common_dep, libevdev_dep]
 )
 
 config_dep = declare_dependency(
