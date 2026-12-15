@@ -4,6 +4,8 @@
 #include <errno.h>
 #include <unistd.h>
 
+#include <libevdev/libevdev.h>
+
 #include "ckd_config.h"
 #include "ckd_err.h"
 
@@ -64,11 +66,16 @@ static bool config_key_check(char key[])
         }
     }
     
+    int evdev_code = libevdev_event_code_from_name(EV_KEY, key_parts[0]);
+    if (evdev_code < 0)
+        return false;
+    
     for (size_t i = 0; i < actions_cnt; ++i) {
-        if (strcmp(key, valid_actions[i]) == 0) {
+        if (strcmp(key_parts[1], valid_actions[i]) == 0) {
             return true;
         }
     }
+    return false;
 }
 
 enum ckd_res ckd_config_alloc(struct ckd_config_map *map,
