@@ -34,7 +34,7 @@ enum ckd_res {
 };
 
 enum ckd_err {
-    CKD_ERR_NONE = 0,
+    CKD_ENONE = 0,
     CKD_EINIT,
     CKD_EADD,
     CKD_ESCAN,
