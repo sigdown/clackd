@@ -13,18 +13,19 @@ enum ckd_config_line_type {
     CKD_CONFIG_LINE_JUNK
 };
 
-enum ckd_config_single_key_id {
-    CKD_CONFIG_KEY_BACKEND,
-    CKD_CONFIG_KEY_VOLUME,
+enum ckd_config_param {
+    CKD_CONFIG_PARAM_BACKEND,
+    CKD_CONFIG_PARAM_VOLUME,
 };
 
-enum ckd_config_part_key_id {
-    CKD_CONFIG_KEY
-}
+enum ckd_config_action {
+    CKD_CONFIG_ACTION_PRESS,
+    CKD_CONFIG_ACTION_REL,
+    CKD_CONFIG_ACTION_REPEAT
+};
 
 struct ckd_config_item {
     char *key;
-    enum ckd_config_item_type type;
 
     union {
         bool boolean;

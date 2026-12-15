@@ -7,11 +7,12 @@
 #include "ckd_config.h"
 #include "ckd_err.h"
 
-#define OPT_COUNT 2
-#define BACKEND_COUNT 3
-#define ACT_COUNT 3
-#define KEY_COUNT 5
-#define BACKEND_COUNT 3
+static const char *valid_params[] = {[CKD_CONFIG_PARAM_BACKEND] = "backend",
+                                     [CKD_CONFIG_PARAM_VOLUME] = "volume"};
+
+const char *valid_actions[] = {[CKD_CONFIG_ACTION_PRESS] = "press",
+                               [CKD_CONFIG_ACTION_REL] = "release",
+                               [CKD_CONFIG_ACTION_REPEAT] = "repeat"};
 
 static enum ckd_config_line_type config_line_check(char line[])
 {
@@ -44,12 +45,29 @@ static bool config_key_check(char key[])
     char *key_parts[2] = {0};
     size_t i = 0;
 
+    size_t params_cnt = sizeof(valid_params) / sizeof(valid_params[0]);
+    size_t actions_cnt = sizeof(valid_actions) / sizeof(valid_actions[0]);
+
     for (char *token = strtok(key, "."); token != 0;
          token = strtok(NULL, ".")) {
         if (part_cnt++ > 2)
             return false;
         key_parts[i] = token;
         i++;
+    }
+
+    if (part_cnt == 1) {
+        for (size_t i = 0; i < params_cnt; ++i) {
+            if (strcmp(key, valid_params[i]) == 0) {
+                return true;
+            }
+        }
+    }
+    
+    for (size_t i = 0; i < actions_cnt; ++i) {
+        if (strcmp(key, valid_actions[i]) == 0) {
+            return true;
+        }
     }
 }
 

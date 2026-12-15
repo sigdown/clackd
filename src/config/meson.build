@@ -1,3 +1,5 @@
+libevdev_dep = dependency('libevdev', required: true)
+
 config = static_library(
     'clackd_config',
     files(
