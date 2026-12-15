@@ -13,7 +13,6 @@
 #define KEY_COUNT 5
 #define BACKEND_COUNT 3
 
-
 static enum ckd_config_line_type config_line_check(char line[])
 {
     size_t eq_size = 0;

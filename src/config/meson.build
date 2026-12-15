@@ -1,7 +1,8 @@
 config = static_library(
     'clackd_config',
     files(
-        'ckd_config.c'
+        'ckd_config.c',
+        'ckd_config_err.c'
     ),
     include_directories: [inc_common, inc_config]
 )
