@@ -60,9 +60,11 @@ static bool config_key_check(char key[])
 
     if (part_cnt == 1) {
         for (size_t i = 0; i < params_cnt; ++i) {
-            if (strcmp(key, valid_params[i]) == 0) {
-                return true;
+            if (strcmp(key, valid_params[i]) != 0) {
+                if (i == (params_cnt - 1))
+                    return false;
             }
+            break;
         }
     }
     
