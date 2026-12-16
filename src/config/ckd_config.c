@@ -159,10 +159,14 @@ enum ckd_res ckd_config_parse(struct ckd_config_map *map,
 
     char *line = NULL;
     size_t cap = 0;
+    char *key_parts[2] = {0};
     ssize_t nread;
 
     while ((nread = getline(&line, &cap, file)) != -1) {
-        config_line_check(line);
+        if(config_line_check(line) == CKD_CONFIG_LINE_JUNK) {
+            printf("Junk found!\n");
+            continue;
+        }
     }
 
     enum ckd_res res = feof(file) && !ferror(file) ? CKD_OK : CKD_ERR;

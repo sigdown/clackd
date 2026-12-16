@@ -34,8 +34,6 @@ const char *ckd_strerror(int errnum)
         return "Failed to scan device directory";
     case CKD_EOPEN:
         return "Failed to open resource";
-    case CKD_EPARSE:
-        return "Parse error";
     default:
         return "Unknown error";
     }

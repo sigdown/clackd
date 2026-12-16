@@ -14,6 +14,7 @@
 #include "ckd_err.h"
 #include "ckd_fd_pool.h"
 #include "ckd_config.h"
+#include "ckd_config_err.h"
 
 int main(void)
 {
@@ -25,7 +26,7 @@ int main(void)
 
     if (ckd_config_parse(NULL, &ctx.stack) != CKD_OK) {
         ckd_err_stack_push(&ctx.stack,
-                           CKD_ERR_SET(CKD_EPARSE, ckd_strerror));
+                           CKD_ERR_SET(CKD_CONFIG_EPARSE, ckd_strerror));
         ckd_backtrace(&ctx.stack);
         return EXIT_FAILURE;
     }
