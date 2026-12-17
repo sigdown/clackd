@@ -48,7 +48,15 @@ static enum ckd_res config_line_split(char line[],
     return CKD_OK;
 }
 
-    static enum ckd_config_line_type config_line_check(char line[])
+static void pair_free(struct ckd_config_pair *pair)
+{
+    free(pair->key);
+    free(pair->value);
+    pair->key = NULL;
+    pair->value = NULL;
+}
+
+static enum ckd_config_line_type config_line_check(char line[])
 {
     size_t eq_size = 0;
 
