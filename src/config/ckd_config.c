@@ -7,6 +7,7 @@
 #include <libevdev/libevdev.h>
 
 #include "ckd_config.h"
+#include "ckd_config_err.h"
 #include "ckd_err.h"
 
 static const char *valid_params[] = {[CKD_CONFIG_PARAM_BACKEND] = "backend",
@@ -16,7 +17,38 @@ const char *valid_actions[] = {[CKD_CONFIG_ACTION_PRESS] = "press",
                                [CKD_CONFIG_ACTION_REL] = "release",
                                [CKD_CONFIG_ACTION_REPEAT] = "repeat"};
 
-static enum ckd_config_line_type config_line_check(char line[])
+static enum ckd_res config_line_split(char line[],
+                                      struct ckd_config_pair *pair,
+                                      struct ckd_err_stack *stack)
+{
+    char *sep = strchr(line, '=');
+    if (!sep) {
+        ckd_err_stack_push(stack, CKD_ERR_SET(CKD_CONFIG_EJUNKLINE, ckd_config_strerror));
+        return CKD_ERR;
+    }
+    
+    *sep = '\0';
+    char *left = line;
+    char *right = sep + 1;
+    
+    pair->key = strdup(left);
+    
+    if (!pair->key) {
+        ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+        return CKD_ERR;
+    }
+    
+    pair->value = strdup(right);
+    
+    if (!pair->value) {
+        ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
+        return CKD_ERR;
+    }
+    
+    return CKD_OK;
+}
+
+    static enum ckd_config_line_type config_line_check(char line[])
 {
     size_t eq_size = 0;
 
@@ -67,11 +99,11 @@ static bool config_key_check(char key[])
             break;
         }
     }
-    
+
     int evdev_code = libevdev_event_code_from_name(EV_KEY, key_parts[0]);
     if (evdev_code < 0)
         return false;
-    
+
     for (size_t i = 0; i < actions_cnt; ++i) {
         if (strcmp(key_parts[1], valid_actions[i]) == 0) {
             return true;
@@ -163,7 +195,7 @@ enum ckd_res ckd_config_parse(struct ckd_config_map *map,
     ssize_t nread;
 
     while ((nread = getline(&line, &cap, file)) != -1) {
-        if(config_line_check(line) == CKD_CONFIG_LINE_JUNK) {
+        if (config_line_check(line) == CKD_CONFIG_LINE_JUNK) {
             printf("Junk found!\n");
             continue;
         }

@@ -24,6 +24,11 @@ enum ckd_config_action {
     CKD_CONFIG_ACTION_REPEAT
 };
 
+struct ckd_config_pair {
+    char *key;
+    char *value;
+};
+
 struct ckd_config_item {
     char *key;
 
