@@ -28,22 +28,22 @@ static enum ckd_res config_line_split(char line[],
     }
     
     *sep = '\0';
-    char *left = line;
-    char *right = sep + 1;
+    char *left = strdup(line);
     
-    pair->key = strdup(left);
-    
-    if (!pair->key) {
+    if (!left) {
         ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
     
-    pair->value = strdup(right);
+    pair->key = left;
+    char *right = strdup(sep + 1);
     
-    if (!pair->value) {
+    if (!right) {
         ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
         return CKD_ERR;
     }
+    
+    pair->value = right;
     
     return CKD_OK;
 }
@@ -51,8 +51,8 @@ static enum ckd_res config_line_split(char line[],
 static void pair_free(struct ckd_config_pair *pair)
 {
     free(pair->key);
-    free(pair->value);
     pair->key = NULL;
+    free(pair->value);
     pair->value = NULL;
 }
 
