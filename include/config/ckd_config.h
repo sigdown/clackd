@@ -5,8 +5,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "ckd_err.h"
-
 enum ckd_config_line_type {
     CKD_CONFIG_LINE_COMMENT,
     CKD_CONFIG_LINE_PARAM,

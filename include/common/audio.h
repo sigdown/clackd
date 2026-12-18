@@ -1,8 +1,6 @@
 #ifndef AUDIO_H
 #define AUDIO_H
 
-#include "err.h"
-
 /*
  * Backend structure predefinition.
  */

@@ -22,6 +22,7 @@ void log_err(const char *fmt, ...)
 void log_dbg(const char *fmt, ...)
 {
     va_list ap;
+    
     if (!log_verb)
         return;
     va_start(ap, fmt);

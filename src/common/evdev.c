@@ -11,8 +11,6 @@
 #include <fcntl.h>
 #include <stdint.h>
 
-#include "ckd_evdev.h"
-#include "ckd_err.h"
 #include "ckd_fd_pool.h"
 #include "ckd_event.h"
 #include "ckd_ctx.h"
@@ -21,7 +19,7 @@
  * probably can be simplified
  */
 
-enum ckd_res ckd_evdev_scan(struct ctx *ctx)
+int ckd_evdev_scan(struct ctx *ctx)
 {
     DIR *dir = opendir("/dev/input/");
 
@@ -90,7 +88,7 @@ enum ckd_res ckd_evdev_scan(struct ctx *ctx)
     return CKD_OK;
 }
 
-enum ckd_res ckd_evdev_check(int fd, bool *ok)
+int ckd_evdev_check(int fd, bool *ok)
 {
     uint8_t evbit[EV_MAX / 8 + 1] = {0};
     uint8_t keybit[KEY_MAX / 8 + 1] = {0};

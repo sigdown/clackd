@@ -4,13 +4,11 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "ckd_audio.h"
-#include "ckd_err.h"
-#include "ckd_event.h"
+#include "audio.h"
+#include "event.h"
 
-enum ckd_res ckd_evdev_handle(const struct pollfd *pollfd,
-                              const struct audio_backend *backend,
-                              struct ckd_err_stack *stack)
+int ckd_evdev_handle(const struct pollfd *pollfd,
+                     const struct audio_backend *backend)
 {
     struct input_event ie;
     size_t ie_size = sizeof(struct input_event);
