@@ -21,7 +21,7 @@
  * probably can be simplified
  */
 
-enum ckd_res ckd_evdev_scan(struct ckd_ctx *ctx)
+enum ckd_res ckd_evdev_scan(struct ctx *ctx)
 {
     DIR *dir = opendir("/dev/input/");
 

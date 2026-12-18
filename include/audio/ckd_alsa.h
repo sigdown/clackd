@@ -10,9 +10,9 @@
 #define CLICK_DURATION_MS 100
 #define CLICK_FRAMES (SAMPLE_RATE * CLICK_DURATION_MS / 1000)
 
-struct ckd_ctx;
+struct ctx;
 
-struct ckd_audio_backend;
+struct audio_backend;
 
 /*
  * ALSA config structure itself.
@@ -47,7 +47,7 @@ struct ckd_alsa_ctx {
  * Returns CKD_OK on success and CKD_ERR on error. Writes details into the error stack.
  */
 
-enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx);
+enum ckd_res ckd_alsa_init(struct ctx *ctx);
 
 /*
  * ALSA play function.
@@ -57,7 +57,7 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx);
  * Returns CKD_OK on success and CKD_ERR on error. Writes details into the error stack.
  */
 
-enum ckd_res ckd_alsa_play(const struct ckd_audio_backend *backend,
+enum ckd_res ckd_alsa_play(const struct audio_backend *backend,
                            struct ckd_err_stack *stack);
 
 /*
@@ -68,6 +68,6 @@ enum ckd_res ckd_alsa_play(const struct ckd_audio_backend *backend,
  * Do not returns anything.
  */
 
-void ckd_alsa_close(struct ckd_audio_backend *backend);
+void ckd_alsa_close(struct audio_backend *backend);
 
 #endif

@@ -6,7 +6,7 @@
 #include "ckd_ctx.h"
 #include "ckd_err.h"
 
-enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx)
+enum ckd_res ckd_alsa_init(struct ctx *ctx)
 {
     struct ckd_alsa_cfg alsa_cfg = {.rate = 44100,
                                     .channels = 1,
@@ -56,7 +56,7 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx)
     struct ckd_audio_ops alsa_ops = {.play = ckd_alsa_play,
                                      .close = ckd_alsa_close};
 
-    struct ckd_audio_backend backend = {.ops = alsa_ops, .audio_ctx = alsa_ctx};
+    struct audio_backend backend = {.ops = alsa_ops, .audio_ctx = alsa_ctx};
 
     ctx->backend = backend;
 
@@ -66,7 +66,7 @@ enum ckd_res ckd_alsa_init(struct ckd_ctx *ctx)
     return CKD_OK;
 }
 
-enum ckd_res ckd_alsa_play(const struct ckd_audio_backend *backend,
+enum ckd_res ckd_alsa_play(const struct audio_backend *backend,
                            struct ckd_err_stack *stack)
 {
     struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)backend->audio_ctx;
@@ -94,7 +94,7 @@ enum ckd_res ckd_alsa_play(const struct ckd_audio_backend *backend,
     return CKD_OK;
 }
 
-void ckd_alsa_close(struct ckd_audio_backend *backend)
+void ckd_alsa_close(struct audio_backend *backend)
 {
     struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)backend->audio_ctx;
 

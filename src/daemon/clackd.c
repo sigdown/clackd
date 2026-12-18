@@ -21,7 +21,7 @@ int main(void)
     struct ckd_err_stack stack;
     ckd_err_stack_init(&stack);
     
-    struct ckd_ctx ctx;
+    struct ctx ctx;
     ctx.stack = stack;
 
     if (ckd_config_parse(NULL, &ctx.stack) != CKD_OK) {

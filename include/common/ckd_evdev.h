@@ -9,7 +9,7 @@
 
 #include "ckd_err.h"
 
-struct ckd_ctx;
+struct ctx;
 
 /*
  * evdev name length.
@@ -31,7 +31,7 @@ struct ckd_ctx;
  * Returns CKD_OK on success and CKD_ERR on error. Writes details into the error stack.
  */
 
-enum ckd_res ckd_evdev_scan(struct ckd_ctx *ctx);
+enum ckd_res ckd_evdev_scan(struct ctx *ctx);
 
 /* Function checking evdev type 
  * 

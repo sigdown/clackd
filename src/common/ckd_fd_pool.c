@@ -12,7 +12,7 @@
 #include "ckd_ctx.h"
 #include "ckd_err.h"
 
-enum ckd_res ckd_fd_pool_init(struct ckd_ctx *ctx, const size_t cap)
+enum ckd_res ckd_fd_pool_init(struct ctx *ctx, const size_t cap)
 {
     struct ckd_fd_entry *tmp_entry = malloc(sizeof(struct ckd_fd_entry) * cap);
 
@@ -36,7 +36,7 @@ enum ckd_res ckd_fd_pool_init(struct ckd_ctx *ctx, const size_t cap)
     return CKD_OK;
 }
 
-enum ckd_res ckd_fd_pool_add(struct ckd_ctx *ctx,
+enum ckd_res ckd_fd_pool_add(struct ctx *ctx,
                              struct ckd_fd_entry entry,
                              struct pollfd pollfd)
 {
@@ -76,7 +76,7 @@ enum ckd_res ckd_fd_pool_add(struct ckd_ctx *ctx,
     return CKD_OK;
 }
 
-enum ckd_res ckd_fd_pool_poll(struct ckd_ctx *ctx)
+enum ckd_res ckd_fd_pool_poll(struct ctx *ctx)
 {
     struct ckd_fd_pool *pool = &ctx->pool;
 
@@ -100,7 +100,7 @@ enum ckd_res ckd_fd_pool_poll(struct ckd_ctx *ctx)
     return CKD_OK;
 }
 
-void ckd_fd_pool_free(struct ckd_ctx *ctx)
+void ckd_fd_pool_free(struct ctx *ctx)
 {
     struct ckd_fd_pool *pool = &ctx->pool;
 
