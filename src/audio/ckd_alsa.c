@@ -6,9 +6,9 @@
 #include "ckd_ctx.h"
 #include "ckd_err.h"
 
-enum ckd_res ckd_alsa_init(struct ctx *ctx)
+enum ckd_res alsa_init(struct ctx *ctx)
 {
-    struct ckd_alsa_cfg alsa_cfg = {.rate = 44100,
+    struct alsa_params alsa_cfg = {.rate = 44100,
                                     .channels = 1,
                                     .latency = 30000,
                                     .name = "default",
@@ -16,8 +16,8 @@ enum ckd_res ckd_alsa_init(struct ctx *ctx)
                                     .stream = SND_PCM_STREAM_PLAYBACK,
                                     .format = SND_PCM_FORMAT_S16_LE};
 
-    struct ckd_alsa_ctx *alsa_ctx =
-        (struct ckd_alsa_ctx *)calloc(1, sizeof(struct ckd_alsa_ctx));
+    struct alsa_ctx *alsa_ctx =
+        (struct alsa_ctx *)calloc(1, sizeof(struct alsa_ctx));
 
     if (!alsa_ctx) {
         ckd_err_stack_push(&ctx->stack,
@@ -66,10 +66,10 @@ enum ckd_res ckd_alsa_init(struct ctx *ctx)
     return CKD_OK;
 }
 
-enum ckd_res ckd_alsa_play(const struct audio_backend *backend,
+enum ckd_res alsa_play(const struct audio_backend *backend,
                            struct ckd_err_stack *stack)
 {
-    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)backend->audio_ctx;
+    struct alsa_ctx *alsa_ctx = (struct alsa_ctx *)backend->audio_ctx;
 
     snd_pcm_sframes_t written;
     snd_pcm_uframes_t offset = 0;
@@ -94,9 +94,9 @@ enum ckd_res ckd_alsa_play(const struct audio_backend *backend,
     return CKD_OK;
 }
 
-void ckd_alsa_close(struct audio_backend *backend)
+void alsa_deinit(struct audio_backend *backend)
 {
-    struct ckd_alsa_ctx *alsa_ctx = (struct ckd_alsa_ctx *)backend->audio_ctx;
+    struct alsa_ctx *alsa_ctx = (struct alsa_ctx *)backend->audio_ctx;
 
     if (alsa_ctx->pcm != NULL) {
         snd_pcm_drain(alsa_ctx->pcm);

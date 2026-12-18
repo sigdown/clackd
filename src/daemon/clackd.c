@@ -36,7 +36,7 @@ int main(void)
         goto out_cleanup;
     }
 
-    if (ckd_alsa_init(&ctx) != CKD_OK) {
+    if (alsa_init(&ctx) != CKD_OK) {
         ckd_err_stack_push(&ctx.stack, CKD_ERR_SET(CKD_EINIT, ckd_strerror));
         goto out_cleanup;
     }
@@ -55,7 +55,7 @@ int main(void)
 
 out_cleanup:
     ckd_fd_pool_free(&ctx);
-    ckd_alsa_close(&ctx.backend);
+    alsa_deinit(&ctx.backend);
     ckd_backtrace(&stack);
     return EXIT_FAILURE;
 }

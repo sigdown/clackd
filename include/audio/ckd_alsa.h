@@ -4,8 +4,6 @@
 #include <stdint.h>
 #include <alsa/asoundlib.h>
 
-#include "ckd_err.h"
-
 #define SAMPLE_RATE 44100
 #define CLICK_DURATION_MS 100
 #define CLICK_FRAMES (SAMPLE_RATE * CLICK_DURATION_MS / 1000)
@@ -18,7 +16,7 @@ struct audio_backend;
  * ALSA config structure itself.
  */
 
-struct ckd_alsa_cfg {
+struct alsa_params {
     unsigned int rate;
     unsigned int channels;
     unsigned int latency;
@@ -33,7 +31,7 @@ struct ckd_alsa_cfg {
  * ALSA context structure. Contains runtime data. Should be deallocated with the ckd_alsa_close() function.
  */
 
-struct ckd_alsa_ctx {
+struct alsa_ctx {
     snd_pcm_t *pcm;
     int16_t *buf;
     unsigned int frames;
@@ -47,7 +45,7 @@ struct ckd_alsa_ctx {
  * Returns CKD_OK on success and CKD_ERR on error. Writes details into the error stack.
  */
 
-enum ckd_res ckd_alsa_init(struct ctx *ctx);
+int alsa_init(struct ctx *ctx);
 
 /*
  * ALSA play function.
@@ -57,8 +55,7 @@ enum ckd_res ckd_alsa_init(struct ctx *ctx);
  * Returns CKD_OK on success and CKD_ERR on error. Writes details into the error stack.
  */
 
-enum ckd_res ckd_alsa_play(const struct audio_backend *backend,
-                           struct ckd_err_stack *stack);
+int alsa_play(const struct audio_backend *backend);
 
 /*
  * ALSA close function.
@@ -68,6 +65,6 @@ enum ckd_res ckd_alsa_play(const struct audio_backend *backend,
  * Do not returns anything.
  */
 
-void ckd_alsa_close(struct audio_backend *backend);
+void alsa_deinit(struct audio_backend *backend);
 
 #endif
