@@ -36,6 +36,6 @@ int evdev_scan(struct ctx *ctx);
  * Returns CKD_OK on success and CKD_ERR on error. Writes details into the error stack.
  */
 
-int evdev_check(int fd, bool *ok);
+int evdev_check(int fd);
 
 #endif
