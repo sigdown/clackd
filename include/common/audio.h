@@ -9,8 +9,7 @@ struct audio_backend;
 
 /* Type definitions for backend functions */
 
-int audio_play_fn(const struct audio_backend *backend);
-
+typedef int audio_play_fn(const struct audio_backend *backend);
 typedef void audio_close_fn(struct audio_backend *backend);
 
 /*

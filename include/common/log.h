@@ -1,6 +1,6 @@
 /* log.h */
-#ifndef CKD_LOG_H
-#define CKD_LOG_H
+#ifndef LOG_H
+#define LOG_H
 
 #include <linux/input.h>
 

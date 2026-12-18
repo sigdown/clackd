@@ -1,5 +1,5 @@
-#ifndef CKD_EVDEV_H
-#define CKD_EVDEV_H
+#ifndef EVDEV_H
+#define EVDEV_H
 
 #include <poll.h>
 #include <sys/types.h>

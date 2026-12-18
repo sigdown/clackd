@@ -1,5 +1,5 @@
-#ifndef CKD_FD_POOL_H
-#define CKD_FD_POOL_H
+#ifndef FD_POOL_H
+#define FD_POOL_H
 
 #include <sys/types.h>
 

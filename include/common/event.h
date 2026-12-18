@@ -1,5 +1,5 @@
-#ifndef CKD_EVENT_H
-#define CKD_EVENT_H
+#ifndef EVENT_H
+#define EVENT_H
 
 #include <sys/poll.h>
 
