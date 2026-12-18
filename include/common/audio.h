@@ -17,7 +17,7 @@ typedef void audio_close_fn(struct audio_backend *backend);
  */
 
 struct audio_ops {
-    audio_close_fn *play;
+    audio_play_fn *play;
     audio_close_fn *close;
 };
 

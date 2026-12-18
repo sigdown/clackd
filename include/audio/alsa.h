@@ -9,14 +9,13 @@
 #define CLICK_FRAMES (SAMPLE_RATE * CLICK_DURATION_MS / 1000)
 
 struct ctx;
-
 struct audio_backend;
 
 /*
  * ALSA config structure itself.
  */
 
-struct alsa_params {
+struct alsa_cfg {
     unsigned int rate;
     unsigned int channels;
     unsigned int latency;
