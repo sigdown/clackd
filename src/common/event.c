@@ -6,8 +6,9 @@
 
 #include "audio.h"
 #include "event.h"
+#include "log.h"
 
-int ckd_evdev_handle(const struct pollfd *pollfd,
+int evdev_handle(const struct pollfd *pollfd,
                      const struct audio_backend *backend)
 {
     struct input_event ie;
@@ -16,16 +17,16 @@ int ckd_evdev_handle(const struct pollfd *pollfd,
     ssize_t n = read(pollfd->fd, &ie, ie_size);
 
     if (n == -1 && errno != EAGAIN) {
-        ckd_err_stack_push(stack, CKD_ERR_SET(errno, ckd_std_strerror_wrap));
-        return CKD_ERR;
+        log_err(strerror(errno));
+        return -1;
     }
 
     if ((size_t)n == ie_size) {
         if (ie.type == EV_KEY && (ie.value == 1 || ie.value == 2)) {
-            backend->ops.play(backend, stack);
+            backend->ops.play(backend);
         }
     } else {
-        return CKD_OK;
+        return -1;
     }
-    return CKD_OK;
+    return -1;
 }

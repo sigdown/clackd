@@ -10,32 +10,31 @@
 
 #include "fd_pool.h"
 #include "ctx.h"
+#include "log.h"
 
-int ckd_fd_pool_init(struct ctx *ctx, const size_t cap)
+int fd_pool_init(struct ctx *ctx, const size_t cap)
 {
     struct ckd_fd_entry *tmp_entry = malloc(sizeof(struct ckd_fd_entry) * cap);
 
     if (!tmp_entry) {
-        ckd_err_stack_push(&ctx->stack,
-                           CKD_ERR_SET(errno, ckd_std_strerror_wrap));
-        return CKD_ERR;
+        log_err(strerror(errno));
+        return -1;
     }
 
-    struct pollfd *tmp_pfd = malloc(sizeof(struct pollfd) * cap);
+    struct pollfd *tmp_pollfd = malloc(sizeof(struct pollfd) * cap);
 
-    if (!tmp_pfd) {
-        ckd_err_stack_push(&ctx->stack,
-                           CKD_ERR_SET(errno, ckd_std_strerror_wrap));
-        return CKD_ERR;
+    if (!tmp_pollfd) {
+        log_err(strerror(errno));
+        return -1;
     }
 
     ctx->pool = (struct ckd_fd_pool){
-        .entries = tmp_entry, .fds = tmp_pfd, .cap = cap, .len = 0};
+        .entries = tmp_entry, .fds = tmp_pollfd, .cap = cap, .len = 0};
 
-    return CKD_OK;
+    return 0;
 }
 
-int ckd_fd_pool_add(struct ctx *ctx,
+int fd_pool_add(struct ctx *ctx,
                              struct ckd_fd_entry entry,
                              struct pollfd pollfd)
 {
